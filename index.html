@@ -1,0 +1,1418 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="only dark">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Citiumi Chess</title>
+<style>
+#ln{background:#1c2430;border-radius:8px;padding:8px;margin:8px 0}#ln select{width:100%;margin-bottom:6px}
+.card{background:#312e2b;border-radius:6px;padding:8px;margin:6px 0;line-height:1.9}
+#lnTabs,.chips2{display:flex;gap:4px;margin-top:8px}#lnTabs button,.chips2 button{flex:1;background:#312e2b;padding:8px 2px}#lnTabs button.on,.chips2 button.on{background:#2f7fe0}
+#opList span{display:inline-block;padding:3px 5px;border-radius:4px;cursor:pointer}#opList span.on{background:#2f7fe0}#lnBody>button,#opDrill,#pzPlay{width:100%;margin:4px 0}
+#pzWhy .box{background:#312e2b;border-radius:6px;padding:8px;margin:6px 0;line-height:1.8}#pzWhy ul{margin:4px 0;padding-right:18px}
+.st{padding-right:18px;margin:6px 0}.st li{background:#46423e;border-radius:4px;padding:6px;margin-top:4px;cursor:pointer}.st li.on{background:#2f7fe0}
+#pz{background:#241a14;border-radius:8px;padding:8px;margin:8px 0}#pzCats{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:6px}
+#pzCats button{background:#312e2b;font-weight:normal}#pzHead,#pzMsg{background:#312e2b;border-radius:6px;padding:8px;margin:6px 0;line-height:1.8}
+.sq.dot::after{content:"";position:absolute;inset:38%;border-radius:50%;background:rgba(74,163,255,.85);z-index:2}
+.play{width:100%;margin-top:6px;background:#2f7fe0}.ctl{display:flex;gap:4px;margin-top:6px}.ctl button{flex:1;padding:9px 2px}#back{width:100%;margin-top:6px;background:#e58f2a}
+.tabs{display:flex;gap:4px;margin-top:8px}.tabs button{flex:1;background:#312e2b;padding:8px 2px;font-size:13px}.tabs button.on{background:#2f7fe0}
+.sum{font-size:15px;font-weight:bold;margin-bottom:4px}#why ul{margin:4px 0;padding-right:18px;line-height:1.8}
+#why table.pv{table-layout:fixed;border-collapse:separate;border-spacing:3px;margin:6px 0 0}
+table.pv th{font-size:12px;color:#aaa;border:0}table.pv th:first-child{width:28px}
+table.pv td{border:0;border-radius:4px;background:#46423e;padding:9px 3px;cursor:pointer;line-height:1.5}
+table.pv td.n,table.pv td.e{background:none;cursor:default}table.pv td.on{background:#2f7fe0}
+:root{color-scheme:only dark}
+.sq canvas{position:absolute;inset:2%;width:96%;height:96%}
+
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:520px;padding:12px;font-family:Tahoma,sans-serif;background:#1b120d;color:#eee;font-size:14px}
+h1{font-size:19px;margin:4px 0 10px}
+input,select,button,textarea{font:inherit;padding:9px;border-radius:6px;border:1px solid #555;background:#312e2b;color:#eee}
+button{background:#81b64c;border:0;color:#fff;font-weight:bold}
+.row{display:flex;gap:6px;margin-bottom:8px}.row>input,.row>select{flex:1;min-width:0}
+textarea{width:100%;height:90px;direction:ltr}
+#games button{display:block;width:100%;text-align:right;background:#312e2b;margin-bottom:5px;font-weight:normal}
+#status{margin:8px 0;color:#f7c631}
+#board,#pboard,.bd{direction:ltr;display:grid;grid-template-columns:repeat(8,1fr);margin:6px 0;border:3px solid #2a3442}
+.sq{aspect-ratio:1;position:relative;background:#7d8796;min-width:0;overflow:hidden}
+.sq.d{background:#3d4a5c}
+.sq.last{box-shadow:inset 0 0 0 100px rgba(240,200,60,.42)}
+.sq.best{outline:3px solid #4aa3ff;outline-offset:-3px}
+.sq svg{position:absolute;inset:2%;width:96%;height:96%}
+.co{position:absolute;font:bold 10px Arial;color:#c3cad5;line-height:1}.rk{top:2px;left:2px}.fl{bottom:2px;right:2px}
+.badge{position:absolute;top:0;right:0;font:bold 11px Tahoma;color:#fff;border-radius:9px;padding:2px 4px;z-index:2}
+#bar{direction:ltr;height:14px;background:#111;border-radius:4px;overflow:hidden}#fill{height:100%;background:#eee;width:50%}
+#info{min-height:62px;background:#312e2b;border-radius:6px;padding:8px;margin:6px 0}
+#moves{direction:ltr;display:grid;grid-template-columns:34px 1fr 1fr;gap:3px;max-height:260px;overflow:auto}
+.mv{padding:6px;background:#312e2b;border-radius:4px;cursor:pointer}.mv.on{background:#5a5651}
+#why .ln{background:#312e2b;border-radius:6px;padding:8px;margin:6px 0}
+.chips{direction:ltr;display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.chips span{background:#46423e;border-radius:4px;padding:5px 7px;cursor:pointer}.chips span.on{background:#2f7fe0}
+#why button{width:100%;margin:4px 0}
+table{width:100%;border-collapse:collapse;margin:8px 0;text-align:center}td,th{padding:3px;border-bottom:1px solid #444}
+.hide{display:none}
+</style>
+</head>
+<body>
+<h1><bdi>Citiumi Chess</bdi><small dir="ltr">v:0.1.6</small></h1>
+<div class="row"><input id="user" placeholder="نام کاربری خود را وارد کنید" dir="rtl" autocomplete="off"><button id="load">دریافت بازی‌ها</button></div>
+<div class="row"><select id="depth"><option value="120">خیلی سریع</option><option value="300" selected>معمولی</option><option value="1200">دقیق (کندتر)</option></select></div>
+<details><summary>یا PGN را دستی بچسبان</summary><textarea id="pgn"></textarea><button id="pgnBtn">تحلیل PGN</button></details>
+<details id="ln"><summary>🎓 آموزش مبتدی</summary>
+<div id="lnTabs"><button data-tab="pieces">مهره‌ها</button><button data-tab="squares">خانه‌ها</button><button data-tab="concepts">مفاهیم</button><button data-tab="openings">گشایش‌ها</button></div><div id="lnBody"></div></details>
+<details id="pz"><summary>🧩 تمرین با پازل‌های بازی‌های خودم</summary>
+<div class="row" style="margin-top:8px"><select id="pzCount"><option value="3">۳ بازی جدید</option><option value="10" selected>۱۰ بازی جدید</option><option value="20">۲۰ بازی جدید</option></select><button id="pzBuild">ساخت پازل</button><button id="pzStop" class="hide">توقف</button></div>
+<div id="pzStatus"></div><div id="pzCats"></div>
+<div id="puzzle" class="hide"><div id="pzHead"></div><div id="pboard"></div><div id="pzMsg"></div><button id="pzPlay" class="hide">♟ ادامهٔ بازی مقابل استاک‌فیش</button>
+<div id="pzPlayBar" class="row hide"><select id="pzLevel"><option value="easy">آسان</option><option value="mid" selected>متوسط (حدود ۱۴۰۰)</option><option value="hard">سخت</option></select><button id="pzUndo">↩ برگشت حرکت</button></div><div id="pzWhy"></div>
+<div class="row"><button id="pzHint">راهنمایی</button><button id="pzSol">جواب</button><button id="pzAgain">از اول</button><button id="pzNext" style="flex:1">پازل بعدی</button></div></div></details>
+<div id="status"></div>
+<div id="games"></div>
+<button id="more" class="hide">بازی‌های قدیمی‌تر</button>
+<div id="review" class="hide">
+  <div id="names"></div>
+  <div id="summary"></div>
+  <div id="bar"><div id="fill"></div></div>
+  <div id="board"></div>
+  <div class="row">
+    <button id="first">⏮</button><button id="prev" style="flex:1">◀ قبلی</button>
+    <button id="next" style="flex:1">بعدی ▶</button><button id="flip">⇅</button>
+  </div>
+  <div id="info"></div>
+  <div id="why"></div>
+  <div id="moves"></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script>
+const ENGINE='https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfish.js';
+const $=id=>document.getElementById(id);
+const CLS={
+ brilliant:['برلیانت','!!','#1baca6'], great:['گریت','!','#5c8bb0'], best:['بهترین','★','#81b64c'],
+ excellent:['عالی','👍','#96bc4b'], good:['خوب','✓','#77915f'], forced:['اجباری','□','#777'],
+ inaccuracy:['بی‌دقتی','?!','#d9a520'], miss:['فرصت ازدست‌رفته','✗','#e8695a'],
+ mistake:['اشتباه','?','#e58f2a'], blunder:['بلاندر','??','#ca3431']};
+const VAL={p:1,n:3,b:3,r:5,q:9,k:100};
+const BASE='<path d="M11 39.5h23v-3.2l-2.5-2.3h-18L11 36.3z"/>';
+const SHAPE={
+ p:'<path d="M14 34c1-7 4-9 6-14h5c2 5 5 7 6 14z"/><path d="M16.500 21h12v-2.500h-12z"/><circle cx="22.500" cy="13" r="5.800"/>',
+ r:'<path d="M14 34l2-18h13l2 18z"/><path d="M11.500 16V7h5v3.500h3.500V7h5v3.500H28.500V7h5v9z"/>',
+ b:'<path d="M15 34c1-4 3-5 3.500-8h8c.500 3 2.500 4 3.500 8z"/><path d="M22.500 8C16 13 14 19 18 26h9c4-7 2-13-4.500-18z"/><circle cx="22.500" cy="6.500" r="2.800"/>',
+ n:'<path d="M14 34c0-7 3-10 8-13l-3-1-6 5c-4 1-6-2-4-5l6-10 4-2 1-4 4 4c9 2 11 12 8 26z"/>',
+ q:'<path d="M14 34l-6-22 8 9 1.500-13 5 12 5-12L29 21l8-9-6 22z"/><circle cx="8" cy="11" r="2.500"/><circle cx="17.500" cy="7" r="2.500"/><circle cx="27.500" cy="7" r="2.500"/><circle cx="37" cy="11" r="2.500"/>',
+ k:'<path d="M14 34c-9-9-6-17 1-17 4 0 6 2 7.500 5 1.500-3 3.500-5 7.500-5 7 0 10 8 1 17z"/><path d="M20.500 22v-9h-5V9h5V4h4v5h5v4h-5v9z"/>'};
+const DETAIL={n:'<circle cx="19" cy="13.500" r="1.500" class="dt"/><path d="M27 13c4 5 4 12 2 18" fill="none"/>',
+ b:'<path d="M20 17h5M22.500 14.500v5" fill="none"/>',k:'<path d="M14 30h17" fill="none"/>',q:'<path d="M14.500 29.500h16" fill="none"/>'};
+function piece(p){
+  const w=p.color==='w',fill=w?'#ffffff':'#161618',line=w?'#333338':'#000000',det=w?'#4a4a50':'#d5d5da';
+  const d=(DETAIL[p.type]||'').replace('class="dt"',`fill="${det}"`).replace('fill="none"',`fill="none" stroke="${det}"`);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 45 45"><g fill="${fill}" stroke="${line}" stroke-width="1.300" stroke-linejoin="round" stroke-linecap="round">${SHAPE[p.type]}${BASE}${d}</g></svg>`;
+}
+let archives=[],pool=[],preview=null,lines=[],busy=false,data=null,ply=0,flipped=false,job=0;
+
+const status=t=>$('status').textContent=t;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- Chess.com ---------- */
+function jsonp(u){
+  return new Promise((ok,fail)=>{
+    const n='cb'+Date.now(),s=document.createElement('script');
+    const done=()=>{clearTimeout(t);s.remove();delete window[n];};
+    const t=setTimeout(()=>{done();fail(new Error('NET'))},20000);
+    window[n]=d=>{done();ok(d)};
+    s.onerror=()=>{done();fail(new Error('NET'))};
+    s.src=u+'?callback='+n;document.head.appendChild(s);
+  });
+}
+async function getJSON(u){
+  let r;
+  try{r=await fetch(u+'?t='+Date.now(),{cache:'no-store'});}catch(e){return jsonp(u);}
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  return r.json();
+}
+const why=e=>e.message==='HTTP 404'?'چنین نام کاربری‌ای پیدا نشد (۴۰۴). نام داخل آدرس پروفایلت را وارد کن.'
+  :e.message==='NET'?'مرورگر به api.chess.com وصل نشد. فایل را در Chrome باز کن یا سرور VPN را عوض کن.'
+  :'خطا: '+e.message;
+$('load').onclick=async()=>{
+  const u=$('user').value.trim().toLowerCase().replace(/^.*\/member\//,'').replace(/^@|\/+$/g,''); if(!u)return;
+  status('در حال دریافت…');$('games').innerHTML='';archives=[];$('more').classList.add('hide');
+  try{
+    archives=(await getJSON(`https://api.chess.com/pub/player/${encodeURIComponent(u)}/games/archives`)).archives;
+    try{localStorage.setItem('cu',u)}catch(e){}
+    await loadMonth();
+  }catch(e){status(why(e));}
+};
+$('more').onclick=()=>loadMonth().catch(e=>status(why(e)));
+async function loadMonth(){
+  const url=archives.pop();
+  if(!url){status('بازی دیگری نیست.');$('more').classList.add('hide');return;}
+  let games;
+  try{games=(await getJSON(url)).games;}catch(e){archives.push(url);throw e;}
+  games.filter(g=>g.rules==='chess'&&g.pgn&&(g.rated||$('friendly').checked)).sort((a,b)=>b.end_time-a.end_time).forEach(g=>{
+    const b=document.createElement('button');
+    const res=g.white.result==='win'?'1-0':g.black.result==='win'?'0-1':'½-½';
+    b.innerHTML=`<bdi>${esc(g.white.username)} (${g.white.rating}) ${res} ${esc(g.black.username)} (${g.black.rating})</bdi><br><small>${new Date(g.end_time*1000).toLocaleString('fa-IR',{dateStyle:'medium',timeStyle:'short'})} · ${esc(g.time_class)}</small>`;
+    b.onclick=()=>analyze(g.pgn);
+    $('games').appendChild(b);
+  });
+  $('more').classList.toggle('hide',!archives.length);
+  status('یک بازی را انتخاب کن.');
+}
+$('pgnBtn').onclick=()=>analyze($('pgn').value);
+
+/* ---------- Engine ---------- */
+function startEngine(){
+  return new Promise((ok,fail)=>{
+    const url=URL.createObjectURL(new Blob([`importScripts('${ENGINE}');`],{type:'text/javascript'}));
+    const w=new Worker(url);
+    const t=setTimeout(()=>{w.terminate();fail(new Error('engine'))},30000);
+    w.onerror=()=>{clearTimeout(t);fail(new Error('engine'))};
+    w.onmessage=e=>{if(String(e.data).startsWith('uciok')){clearTimeout(t);w.postMessage('setoption name MultiPV value 2');ok(w);}};
+    w.postMessage('uci');
+  });
+}
+/* one engine first (as in the first version), extra ones only if they start */
+async function startPool(){
+  pool.forEach(w=>w.terminate());pool=[];
+  try{pool.push(await startEngine());}catch(e){pool.push(await startEngine());}
+  const n=Math.min(3,(navigator.hardwareConcurrency||2)-1);
+  while(pool.length<n){try{pool.push(await startEngine());}catch(e){break;}}
+}
+/* a dead or silent engine must not stop the analysis */
+async function safeEval(k,fen,ms){
+  for(let t=0;t<3;t++){
+    const w=pool[k];
+    let timer;
+    const r=await Promise.race([evaluate(w,fen,ms),new Promise(ok=>{
+      timer=setTimeout(()=>ok(null),ms+15000);
+      w.onerror=e=>{e.preventDefault();ok(null);};
+    })]);
+    clearTimeout(timer);
+    if(r&&r.lines[0])return r;
+    w.terminate();pool[k]=await startEngine();
+    ms+=500;
+  }
+  throw new Error('موتور برای این موقعیت جوابی نداد');
+}
+/* scores are from the side to move, in centipawns */
+function evaluate(w,fen,ms){
+  const g=new Chess(fen);
+  if(g.in_checkmate())return Promise.resolve({lines:[{cp:-100000,mate:0,pv:[]}]});
+  if(g.in_stalemate()||g.insufficient_material())return Promise.resolve({lines:[{cp:0,pv:[]}]});
+  return new Promise(ok=>{
+    const out=[];
+    w.onmessage=e=>{
+      const s=String(e.data);
+      const m=s.match(/multipv (\d+) score (cp|mate) (-?\d+).*? pv (.+)/);
+      if(m&&!/bound/.test(s)){
+        const n=+m[3],pv=m[4].trim().split(' ');
+        out[m[1]-1]={cp:m[2]==='cp'?n:(n>0?100000-n:-100000-n),mate:m[2]==='mate'?n:undefined,move:pv[0],pv};
+      }
+      if(s.startsWith('bestmove'))ok({lines:out});
+    };
+    w.postMessage('position fen '+fen);
+    w.postMessage('go movetime '+ms);
+  });
+}
+
+/* ---------- Classification ---------- */
+const win=cp=>1/(1+Math.exp(-0.00368208*Math.max(-2000,Math.min(2000,cp))));
+const uci=m=>m.from+m.to+(m.promotion||'');
+/* material the side to move can win on a square */
+function see(g,sq){
+  const caps=g.moves({verbose:true}).filter(m=>m.to===sq&&m.captured).sort((a,b)=>VAL[a.piece]-VAL[b.piece]);
+  if(!caps.length)return 0;
+  const m=caps[0];g.move(m);
+  const v=VAL[m.captured]-see(g,sq);g.undo();
+  return Math.max(0,v);
+}
+function isSacrifice(fenAfter,move){
+  if(move.promotion)return false;
+  const g=new Chess(fenAfter),gained=move.captured?VAL[move.captured]:0;
+  const targets=g.moves({verbose:true}).filter(m=>m.captured&&m.captured!=='p');
+  return targets.some(m=>{
+    /* the piece just moved, or one left hanging by this move */
+    if(m.to!==move.to){
+      const p=fenAfter.split(' ');p[1]=move.color==='w'?'b':'w';
+      const before=new Chess();
+      if(before.load(move.before)){
+        const f=move.before.split(' ');f[1]=p[1];f[3]='-';
+        const o=new Chess();
+        if(o.load(f.join(' '))&&see(o,m.to)>0)return false;
+      }
+    }
+    return see(g,m.to)-gained>=2;
+  });
+}
+function classify(i,moves,evals,prevCls){
+  const m=moves[i],top=evals[i].lines[0],second=evals[i].lines[1],after=evals[i+1].lines[0];
+  const isTop=uci(m)===top.move;
+  const wBest=win(top.cp),wPlayed=isTop?wBest:win(-after.cp);
+  const loss=Math.max(0,wBest-wPlayed);
+  const legal=new Chess(m.before).moves().length;
+  let c;
+  if(legal===1)c='forced';
+  else if(loss<=0.02){
+    const gap=second?wBest-win(second.cp):0;
+    const recapture=i>0&&m.captured&&moves[i-1].captured&&moves[i-1].to===m.to;
+    if(wPlayed>=0.45&&(!second||win(second.cp)<0.95)&&isSacrifice(m.after,m))c='brilliant';
+    else if(isTop&&gap>=0.12&&!recapture)c='great';
+    else c=isTop?'best':'excellent';
+  }
+  else if(['mistake','blunder'].includes(prevCls)&&loss>0.08&&wBest>=0.6&&wPlayed>=0.35)c='miss';
+  else if(loss<=0.05)c='good';
+  else if(loss<=0.10)c='inaccuracy';
+  else if(loss<=0.20)c='mistake';
+  else c='blunder';
+  const acc=Math.max(0,Math.min(100,103.1668*Math.exp(-0.04354*loss*100)-3.1669));
+  return {c,acc};
+}
+
+/* ---------- Analysis ---------- */
+/* the chess library needs a blank line between the tags and the moves */
+function cleanPGN(t){
+  t=t.replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g,'').replace(/[\u201c\u201d]/g,'"');
+  const tag=/\[\w+\s+"[^"]*"\]/g,tags=t.match(tag)||[];
+  const body=t.replace(tag,' ').replace(/\{[^}]*\}/g,' ').replace(/\s+/g,' ').trim();
+  return (tags.length?tags.join('\n')+'\n\n':'')+body;
+}
+async function analyze(pgn){
+  if(busy){status('صبر کن تا ساخت پازل یا تحلیل عمیق تمام شود.');return;}
+  pgn=cleanPGN(pgn);
+  const id=++job;
+  const g=new Chess();
+  if(!g.load_pgn(pgn,{sloppy:true})||!g.history().length){status('این PGN خوانده نشد.');return;}
+  const h=g.header(),hist=g.history({verbose:true});
+  const replay=new Chess(h.FEN||undefined);
+  const moves=hist.map(x=>{const before=replay.fen();const m=replay.move(x.san);return {...m,before,after:replay.fen()};});
+  const fens=[moves[0].before,...moves.map(m=>m.after)];
+  $('review').classList.add('hide');
+  let stage='';
+  try{
+    stage='بارگذاری موتور';
+    status('در حال بارگذاری موتور…');
+    await startPool();
+    stage='تحلیل';
+    if(id!==job)return;
+    const evals=Array(fens.length),ms=+$('depth').value;
+    let next=0,done=0;
+    busy=false;preview=null;
+    await Promise.all(pool.map(async (_,k)=>{
+      while(next<fens.length&&id===job){
+        const i=next++;
+        evals[i]=await safeEval(k,fens[i],ms);
+        status(`تحلیل ${++done} از ${fens.length}…`);
+      }
+    }));
+    if(id!==job)return;
+    stage='دسته‌بندی حرکت‌ها';
+    const res=[];
+    moves.forEach((_,i)=>res.push(classify(i,moves,evals,i?res[i-1].c:null)));
+    stage='نمایش نتیجه';
+    data={moves,fens,evals,res,h};
+    ply=0;flipped=(h.Black||'').toLowerCase()===$('user').value.trim().toLowerCase();
+    status('تحلیل تمام شد ✅');
+    $('review').classList.remove('hide');
+    summary();list();show();
+    $('review').scrollIntoView();
+  }catch(e){console.error(e);if(id===job)status(`خطا در مرحلهٔ «${stage}»: ${e&&e.message||e}`);}
+}
+
+/* ---------- UI ---------- */
+function summary(){
+  const {res,moves,h}=data;
+  const side=c=>res.filter((_,i)=>moves[i].color===c);
+  const acc=a=>a.length?(a.reduce((s,r)=>s+r.acc,0)/a.length).toFixed(1):'-';
+  const W=side('w'),B=side('b');
+  $('names').innerHTML=`<bdi>⚪ ${esc(h.White||'White')} — ⚫ ${esc(h.Black||'Black')}</bdi>`;
+  $('summary').innerHTML=`<table><tr><th></th><th>سفید</th><th>سیاه</th></tr><tr><th>دقت (تقریبی)</th><th>${acc(W)}</th><th>${acc(B)}</th></tr>`+
+    Object.entries(CLS).map(([k,v])=>`<tr><td style="color:${v[2]}">${v[1]} ${v[0]}</td><td>${W.filter(r=>r.c===k).length}</td><td>${B.filter(r=>r.c===k).length}</td></tr>`).join('')+'</table>';
+}
+function list(){
+  const box=$('moves');box.innerHTML='';
+  data.moves.forEach((m,i)=>{
+    if(m.color==='w'||i===0){
+      box.insertAdjacentHTML('beforeend',`<div>${m.before.split(' ')[5]}.</div>`);
+      if(m.color==='b')box.insertAdjacentHTML('beforeend','<div></div>');
+    }
+    const [,icon,col]=CLS[data.res[i].c];
+    const d=document.createElement('div');d.className='mv';d.id='m'+(i+1);
+    d.innerHTML=`${m.san} <b style="color:${col}">${icon}</b>`;
+    d.onclick=()=>{ply=i+1;show();};
+    box.appendChild(d);
+  });
+}
+const scoreText=(l,turn)=>{
+  const s=turn==='w'?1:-1;
+  if(l.mate!==undefined)return l.mate===0?'مات':`M${Math.abs(l.mate)} (${l.mate*s>0?'سفید':'سیاه'})`;
+  return (l.cp*s>=0?'+':'')+(l.cp*s/100).toFixed(2);
+};
+function san(fen,u){
+  if(!u)return '';
+  const m=new Chess(fen).move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});
+  return m?m.san:u;
+}
+/* turn an engine line into legal moves */
+function walk(fen,pv,max=10){
+  const g=new Chess(fen),out=[];
+  for(const u of pv.slice(0,max)){
+    const before=g.fen();
+    const m=g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});
+    if(!m)break;
+    out.push({...m,before,after:g.fen()});
+  }
+  return out;
+}
+const NAME={p:'پیاده',n:'اسب',b:'فیل',r:'رخ',q:'وزیر',k:'شاه'};
+const material=(fen,c)=>{let t=0;for(const ch of fen.split(' ')[0]){const k=ch.toLowerCase();if(VAL[k]&&k!=='k')t+=((ch===k)===(c==='b')?1:-1)*VAL[k];}return t;};
+/* reasons are read from the board and the engine line only */
+function reasons(seq,line){
+  if(!seq.length)return [];
+  const m=seq[0],r=[];
+  if(line.mate>0)r.push(`مات اجباری در ${line.mate} حرکت دارد`);
+  if(line.mate<0)r.push(`حریف مات اجباری در ${-line.mate} حرکت دارد`);
+  if(m.captured)r.push(`${NAME[m.captured]} حریف را می‌زند`);
+  if(m.san.includes('+'))r.push('کیش می‌دهد');
+  if(m.flags.includes('k')||m.flags.includes('q'))r.push('قلعه می‌رود و شاه امن‌تر می‌شود');
+  if(m.promotion)r.push('پیاده ارتقا می‌یابد');
+  const f=m.after.split(' ');f[1]=m.color;f[3]='-';
+  const g=new Chess();
+  if(g.load(f.join(' '))){
+    const t=g.moves({square:m.to,verbose:true}).filter(x=>x.captured&&VAL[x.captured]>VAL[m.piece]);
+    if(t.length>1)r.push('چنگال می‌زند: هم‌زمان دو مهرهٔ باارزش را تهدید می‌کند');
+  }
+  /* compare material after an even number of plies, so recaptures are counted */
+  const end=seq[seq.length-1-(seq.length>1&&seq.length%2?1:0)];
+  const d=material(end.after,m.color)-material(m.before,m.color);
+  if(d>0)r.push(`در انتهای دنباله حدود ${d} امتیاز مهره جلو می‌افتی`);
+  if(d<0)r.push(`در انتهای دنباله حدود ${-d} امتیاز مهره از دست می‌دهی`);
+  return r;
+}
+const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+function myColor(){
+  const u=$('user').value.trim().toLowerCase(),h=data.h;
+  return (h.White||'').toLowerCase()===u?'w':(h.Black||'').toLowerCase()===u?'b':null;
+}
+/* one move as a Persian sentence */
+function say(m,ifForm){
+  const me=myColor(),you=m.color===me;
+  const who=me?(you?'تو':'حریف'):(m.color==='w'?'سفید':'سیاه');
+  const v=(a,b,c)=>you?(ifForm?a:b):c;
+  const sq=x=>`<bdi>${x}</bdi>`;
+  let t;
+  if(m.flags.includes('k')||m.flags.includes('q'))t=`قلعهٔ ${m.flags.includes('k')?'کوچک':'بزرگ'} ${v('بروی','می‌روی','می‌رود')}`;
+  else if(m.captured)t=`با ${NAME[m.piece]} ${sq(m.from)}، ${NAME[m.captured]} ${sq(m.to)} را ${v('بزنی','می‌زنی','می‌زند')}`;
+  else t=`${NAME[m.piece]} را از ${sq(m.from)} به ${sq(m.to)} ${v('ببری','می‌بری','می‌برد')}`;
+  if(m.promotion)t+=` و آن را ${NAME[m.promotion]} ${v('کنی','می‌کنی','می‌کند')}`;
+  if(m.san.includes('#'))t+=' و مات';
+  else if(m.san.includes('+'))t+=' و کیش';
+  return `${who} ${t}`;
+}
+/* one move, a few words */
+function short(m){
+  let t;
+  if(m.flags.includes('k')||m.flags.includes('q'))t=`قلعهٔ ${m.flags.includes('k')?'کوچک':'بزرگ'}`;
+  else t=`${NAME[m.piece]} ${m.captured?'می‌زند':'به'} <bdi>${m.to}</bdi>`;
+  if(m.promotion)t+=` (${NAME[m.promotion]} می‌شود)`;
+  if(m.san.includes('#'))t+='<br>مات';
+  else if(m.san.includes('+'))t+='<br>کیش';
+  if(m.captured)t+=`<br><small>${NAME[m.captured]} حذف می‌شود</small>`;
+  return t;
+}
+function lineHTML(k,l){
+  const seq=lines[k],why=reasons(walk(seq[0].before,l.pv),l),me=myColor();
+  const name=c=>me?(c===me?'تو':'حریف'):(c==='w'?'سفید':'سیاه');
+  const first=seq[0].color;
+  let rows='';
+  for(let i=0;i<seq.length;i+=2){
+    const cell=n=>seq[n]?`<td data-l="${k}" data-i="${n}">${short(seq[n])}</td>`:'<td class="e"></td>';
+    rows+=`<tr><td class="n">${fa(i/2+1)}</td>${cell(i)}${cell(i+1)}</tr>`;
+  }
+  return `<div class="ln"><div class="sum">${verdict(l,first)}</div>${why.length?'<ul>'+why.map(x=>`<li>${x}</li>`).join('')+'</ul>':''}<button class="play" data-play="${k}">▶ اجرای این شاخه روی صفحه</button><table class="pv"><tr><th></th><th>${name(first)}</th><th>${name(first==='w'?'b':'w')}</th></tr>${rows}</table></div>`;
+}
+function verdict(l,turn){
+  const w=(turn==='w'?1:-1)*l.cp,me=myColor(),x=me==='b'?-w:w;
+  const good=me?'تو':'سفید',bad=me?'حریف':'سیاه';
+  const a=Math.abs(x),side=x>0?good:bad;
+  if(l.mate!==undefined)return `${side} به مات می‌رسد`;
+  if(a<50)return 'بازی تقریباً مساوی است';
+  return `${side} ${a<150?'کمی بهتر است':a<350?'برتری واضح دارد':'تقریباً برنده است'}`;
+}
+function explain(extra){
+  const box=$('why');lines=[];
+  if(!ply){box.innerHTML='';return;}
+  const {moves,evals,res}=data,m=moves[ply-1];
+  const good=['best','brilliant','great','forced'].includes(res[ply-1].c);
+  const items=[],add=(label,l)=>{const seq=walk(m.before,l.pv||[],6);if(seq.length){lines.push(seq);items.push({label,l});}};
+  (extra||evals[ply-1].lines).filter(Boolean).forEach((l,i)=>add(i?`شاخه ${fa(i+1)}`:'★ بهترین',l));
+  const after=evals[ply].lines[0];
+  if(!good&&after.pv&&after.pv.length)add('حرکت بازی',{...after,cp:-after.cp,pv:[uci(m),...after.pv]});
+  box.innerHTML=`<div class="tabs">${items.map((x,i)=>`<button data-t="${i}">${x.label}</button>`).join('')}</div><div id="branch"></div>${extra?'':'<button id="deep">🔍 شاخه‌های بیشتر</button>'}`;
+  const tabs=box.querySelectorAll('[data-t]');
+  const open=k=>{
+    tabs.forEach((t,i)=>t.classList.toggle('on',i===k));
+    $('branch').innerHTML=items[k]?lineHTML(k,items[k].l):'';
+  };
+  tabs.forEach((t,i)=>t.onclick=()=>{open(i);if(preview)show_board();});
+  open(0);
+  const b=$('deep');if(b)b.onclick=deepen;
+}
+/* leave a preview without rebuilding the branch list */
+function show_board(){
+  stop();preview=null;draw();mark();
+  const {moves,evals,res}=data,m=moves[ply-1],r=res[ply-1];
+  $('info').innerHTML=`<b style="color:${CLS[r.c][2]}"><bdi>${m.san}</bdi>: ${CLS[r.c][0]}</b><br>بهترین حرکت: <bdi>${san(m.before,evals[ply-1].lines[0].move)}</bdi> (کادر آبی)`;
+}
+async function deepen(){
+  if(busy)return;busy=true;
+  const at=ply,d=data,w=pool[0],fen=d.moves[at-1].before;
+  $('deep').textContent='در حال تحلیل…';
+  w.postMessage('setoption name MultiPV value 4');
+  const r=await evaluate(w,fen,4000);
+  w.postMessage('setoption name MultiPV value 2');
+  busy=false;
+  if(d!==data||ply!==at)return explain();
+  explain(r.lines);
+}
+$('why').onclick=e=>{
+  const p=e.target.closest('[data-play]'),c=e.target.closest('td[data-l]');
+  if(p)run(lines[+p.dataset.play]);
+  else if(c){stop();preview={seq:lines[+c.dataset.l],i:0};go(+c.dataset.i);}
+  else return;
+  $('board').scrollIntoView({block:'start'});
+};
+const IMG={};
+['w','b'].forEach(c=>[...'pnbrqk'].forEach(t=>{const i=new Image();i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(piece({color:c,type:t}));IMG[c+t]=i;}));
+function paint(){
+  document.querySelectorAll('#board canvas').forEach(cv=>{
+    const i=IMG[cv.dataset.p],go=()=>cv.getContext('2d').drawImage(i,0,0,180,180);
+    i.complete?go():i.addEventListener('load',go,{once:true});
+  });
+}
+let timer=null;
+const stop=()=>{clearInterval(timer);timer=null;};
+function mark(){
+  const k=preview?lines.indexOf(preview.seq):-1;
+  document.querySelectorAll('#why td').forEach(x=>x.classList.toggle('on',+x.dataset.l===k&&x.dataset.l!==undefined&&+x.dataset.i===preview.i));
+}
+function go(i){preview.i=Math.max(0,Math.min(preview.seq.length-1,i));draw();mark();}
+function run(seq){
+  stop();preview={seq,i:0};go(0);
+  timer=setInterval(()=>{
+    if(!preview||preview.i>=preview.seq.length-1){stop();if(preview)draw();return;}
+    go(preview.i+1);
+  },1100);
+}
+function draw(){
+  const {moves,fens,evals,res}=data;
+  const pm=preview?preview.seq[preview.i]:null;
+  const m=pm||(ply?moves[ply-1]:null),r=!pm&&ply?res[ply-1]:null;
+  const fen=pm?pm.after:fens[ply],g=new Chess(fen);
+  const bestU=r?evals[ply-1].lines[0].move:null;
+  let out='';
+  for(let i=0;i<64;i++){
+    const n=flipped?63-i:i,f=n%8,rank=8-Math.floor(n/8),sq='abcdefgh'[f]+rank,p=g.get(sq);
+    let c='sq';
+    if((f+rank)%2)c+=' d';
+    if(m&&(sq===m.from||sq===m.to))c+=' last';
+    if(bestU&&(sq===bestU.slice(0,2)||sq===bestU.slice(2,4)))c+=' best';
+    out+=`<div class="${c}">${p?`<canvas width="180" height="180" data-p="${p.color+p.type}"></canvas>`:''}${i%8===0?`<span class="co rk">${rank}</span>`:''}${i>55?`<span class="co fl">${'abcdefgh'[f]}</span>`:''}${r&&sq===m.to?`<span class="badge" style="background:${CLS[r.c][2]}">${CLS[r.c][1]}</span>`:''}</div>`;
+  }
+  $('board').innerHTML=out;
+  paint();
+  if(pm){
+    const last=preview.i===preview.seq.length-1;
+    $('info').innerHTML=`${last?'🏁 آخر شاخه':'اجرای شاخه'}: حرکت ${preview.i+1} از ${preview.seq.length} (<bdi>${pm.san}</bdi>)<div class="ctl"><button id="pB">◀ قبلی</button><button id="pN">بعدی ▶</button><button id="pE">⏭ آخر</button><button id="pR">⟲ از اول</button></div><button id="back">↩ برگشت به بازی</button>`;
+    $('pB').onclick=()=>{stop();go(preview.i-1);};
+    $('pN').onclick=()=>{stop();go(preview.i+1);};
+    $('pE').onclick=()=>{stop();go(preview.seq.length-1);};
+    $('pR').onclick=()=>run(preview.seq);
+    $('back').onclick=show_board;
+  }
+}
+function show(){
+  stop();preview=null;draw();
+  const {moves,fens,evals,res}=data;
+  const m=ply?moves[ply-1]:null,r=ply?res[ply-1]:null;
+  const l=evals[ply].lines[0],turn=fens[ply].split(' ')[1];
+  $('fill').style.width=100*win(turn==='w'?l.cp:-l.cp)+'%';
+  $('info').innerHTML=m?
+    `<b style="color:${CLS[r.c][2]}"><bdi>${m.san}</bdi>: ${CLS[r.c][0]}</b><br>بهترین حرکت: <bdi>${san(m.before,evals[ply-1].lines[0].move)}</bdi> (کادر آبی)<br>ارزیابی: <bdi>${scoreText(l,turn)}</bdi>`
+    :'شروع بازی. «بعدی» را بزن.';
+  explain();
+  document.querySelectorAll('.mv').forEach(e=>e.classList.toggle('on',e.id==='m'+ply));
+  const on=$('m'+ply),box=$('moves');
+  if(on)box.scrollTop+=on.getBoundingClientRect().top-box.getBoundingClientRect().top-100;
+}
+$('first').onclick=()=>{ply=0;show();};
+$('prev').onclick=()=>{if(preview){stop();if(preview.i)go(preview.i-1);else show_board();}else if(ply){ply--;show();}};
+$('next').onclick=()=>{if(preview){stop();go(preview.i+1);}else if(ply<data.moves.length){ply++;show();}};
+$('flip').onclick=()=>{flipped=!flipped;preview?draw():show();};
+try{localStorage.removeItem('cu')}catch(e){}
+/* ---------- Puzzles from my own games ---------- */
+const CATS={m1:'مات در ۱',m2:'مات در ۲',m3:'مات در ۳ و بیشتر',fork:'چنگال',win:'بردن مهره',promo:'ارتقای پیاده',def:'دفاع: مهره از دست نده',open:'گشایش',end:'آخربازی',plan:'حرکت دقیق در وسط بازی'};
+let store={puzzles:[],done:[]},saved=true,quit=false,P=null;
+try{store=JSON.parse(localStorage.getItem('pz2'))||store;}catch(e){saved=false;}
+function save(){try{localStorage.setItem('pz2',JSON.stringify(store));saved=true;}catch(e){saved=false;}}
+
+function forks(m){
+  const f=m.after.split(' ');f[1]=m.color;f[3]='-';
+  const g=new Chess();if(!g.load(f.join(' ')))return false;
+  let n=m.san.includes('+')?1:0;
+  g.moves({square:m.to,verbose:true}).forEach(x=>{if(x.captured&&x.captured!=='k'&&x.captured!=='p'&&VAL[x.captured]>VAL[m.piece])n++;});
+  return n>1;
+}
+function makePuzzle(i,moves,evals,res){
+  const m=moves[i],top=evals[i].lines[0],second=evals[i].lines[1];
+  if(!['inaccuracy','mistake','blunder','miss'].includes(res[i].c)||!top.pv||uci(m)===top.move)return null;
+  const mate=top.mate>0;
+  /* only positions with one clearly best answer */
+  if(!mate&&second&&win(top.cp)-win(second.cp)<0.1)return null;
+  const seq=walk(m.before,top.pv,mate?Math.min(2*top.mate-1,9):3);
+  if(!seq.length)return null;
+  const gain=seq.length>1?material(seq[seq.length-1].after,m.color)-material(m.before,m.color):(seq[0].captured?VAL[seq[0].captured]:0);
+  const reply=walk(m.after,evals[i+1].lines[0].pv||[],2);
+  const lost=reply.length?material(m.before,m.color)-material(reply[reply.length-1].after,m.color):0;
+  const num=+m.before.split(' ')[5];
+  const heavy=m.before.split(' ')[0].replace(/[^nbrqNBRQ]/g,'').length;
+  let cat;
+  if(mate)cat=top.mate===1?'m1':top.mate===2?'m2':'m3';
+  else if(forks(seq[0]))cat='fork';
+  else if(seq[0].promotion)cat='promo';
+  else if(seq[0].captured&&gain>=2)cat='win';
+  else if(lost>=2)cat='def';
+  else cat=num<=10?'open':heavy<=4?'end':'plan';
+  /* keep the reply and follow-up only when they matter */
+  const len=mate?seq.length:(cat==='fork'&&seq.length===3&&seq[2].captured?3:1);
+  return {cat,fen:m.before,pv:top.pv.slice(0,8),mine:uci(m),reply:(evals[i+1].lines[0].pv||[]).slice(0,3),mate:top.mate,cp:top.cp,cpMine:-evals[i+1].lines[0].cp,line:seq.slice(0,len).map(uci),played:m.san,num,why:reasons(walk(m.before,top.pv),top)};
+}
+
+async function build(){
+  const u=$('user').value.trim().toLowerCase(),say=t=>$('pzStatus').textContent=t;
+  if(!u){say('اول نام کاربری را بالای صفحه وارد کن.');return;}
+  if(busy){say('صبر کن تا تحلیل فعلی تمام شود.');return;}
+  busy=true;quit=false;job++;$('pzBuild').disabled=true;$('pzStop').classList.remove('hide');
+  const want=+$('pzCount').value,ms=+$('depth').value;let found=0,n=0;
+  try{
+    say('دریافت بازی‌ها…');
+    const arch=(await getJSON(`https://api.chess.com/pub/player/${encodeURIComponent(u)}/games/archives`)).archives;
+    const games=[];
+    while(arch.length&&games.length<want&&!quit){
+      (await getJSON(arch.pop())).games
+        .filter(g=>(g.rated||$('friendly').checked)&&g.rules==='chess'&&g.pgn&&!store.done.includes(g.url))
+        .sort((a,b)=>b.end_time-a.end_time).forEach(g=>{if(games.length<want)games.push(g);});
+    }
+    if(!games.length){say('بازی تازه‌ای برای تحلیل نیست.');return;}
+    say('بارگذاری موتور…');await startPool();
+    for(const game of games){
+      if(quit)break;n++;
+      const g=new Chess();
+      if(!g.load_pgn(cleanPGN(game.pgn),{sloppy:true})||!g.history().length)continue;
+      const replay=new Chess(g.header().FEN||undefined);
+      const moves=g.history({verbose:true}).map(x=>{const before=replay.fen(),m=replay.move(x.san);return {...m,before,after:replay.fen()};});
+      const fens=[moves[0].before,...moves.map(m=>m.after)],evals=Array(fens.length);
+      let next=0,done=0;
+      await Promise.all(pool.map(async(_,k)=>{
+        while(next<fens.length&&!quit){
+          const i=next++;evals[i]=await safeEval(k,fens[i],ms);
+          say(`بازی ${fa(n)} از ${fa(games.length)}: موقعیت ${fa(++done)} از ${fa(fens.length)}`);
+        }
+      }));
+      if(quit)break;
+      const res=[];moves.forEach((_,i)=>res.push(classify(i,moves,evals,i?res[i-1].c:null)));
+      const white=game.white.username.toLowerCase()===u,mine=white?'w':'b';
+      moves.forEach((m,i)=>{
+        if(m.color!==mine)return;
+        const p=makePuzzle(i,moves,evals,res);
+        if(p){store.puzzles.unshift({...p,id:game.url+'#'+i,user:u,vs:(white?game.black:game.white).username,date:game.end_time});found++;}
+      });
+      store.done.push(game.url);store.puzzles=store.puzzles.slice(0,400);save();cats();
+    }
+    say(`${quit?'متوقف شد.':'تمام شد.'} ${fa(found)} پازل تازه ساخته شد.${saved?'':' ⚠️ این مرورگر اجازهٔ ذخیره نمی‌دهد؛ با بستن صفحه پازل‌ها پاک می‌شوند.'}`);
+  }catch(e){console.error(e);say('خطا: '+why(e));}
+  finally{busy=false;$('pzBuild').disabled=false;$('pzStop').classList.add('hide');}
+}
+
+function cats(){
+  $('pzCats').innerHTML=Object.entries(CATS).map(([k,name])=>{
+    const l=store.puzzles.filter(p=>p.cat===k);
+    return l.length?`<button data-c="${k}">${name}<br><small>${fa(l.filter(p=>p.solved).length)} حل‌شده از ${fa(l.length)}</small></button>`:'';
+  }).join('');
+}
+function openPuzzle(cat,after,same){
+  const l=store.puzzles.filter(p=>p.cat===cat);
+  if(!l.length)return;
+  const start=after?l.findIndex(p=>p.id===after)+1:0;
+  const order=[...l.slice(start),...l.slice(0,start)];
+  const p=same||order.find(x=>!x.solved)||order[0];
+  P={p,cat,g:new Chess(p.fen),step:0,sel:null,me:p.fen.split(' ')[1],last:null,over:false,wait:false};
+  $('puzzle').classList.remove('hide');$('pzWhy').innerHTML='';$('pzPlay').classList.add('hide');$('pzPlayBar').classList.add('hide');
+  $('pzHead').innerHTML=`<b>${CATS[cat]}</b><br>بازی مقابل <bdi>${esc(p.vs)}</bdi>، ${new Date(p.date*1000).toLocaleDateString('fa-IR')}، حرکت ${fa(p.num)}<br>تو ${P.me==='w'?'سفید':'سیاه'} هستی و نوبت توست. در بازی <bdi>${p.played}</bdi> زدی؛ حرکت بهتر را پیدا کن.`;
+  $('pzMsg').textContent='روی مهره و بعد روی خانهٔ مقصد بزن.';
+  pdraw();$('pboard').scrollIntoView({block:'center'});
+}
+function pdraw(){
+  const targets=P.sel?P.g.moves({square:P.sel,verbose:true}).map(m=>m.to):[];
+  let out='';
+  for(let i=0;i<64;i++){
+    const n=P.me==='b'?63-i:i,f=n%8,rank=8-Math.floor(n/8),sq='abcdefgh'[f]+rank,pc=P.g.get(sq);
+    let c='sq';
+    if((f+rank)%2)c+=' d';
+    if(P.last&&(sq===P.last.from||sq===P.last.to))c+=' last';
+    if(sq===P.sel||sq===P.hint)c+=' best';
+    if(targets.includes(sq))c+=' dot';
+    out+=`<div class="${c}" data-sq="${sq}">${pc?`<canvas width="180" height="180" data-p="${pc.color+pc.type}"></canvas>`:''}${i%8===0?`<span class="co rk">${rank}</span>`:''}${i>55?`<span class="co fl">${'abcdefgh'[f]}</span>`:''}</div>`;
+  }
+  $('pboard').innerHTML=out;
+  document.querySelectorAll('#pboard canvas').forEach(cv=>{
+    const im=IMG[cv.dataset.p],go=()=>cv.getContext('2d').drawImage(im,0,0,180,180);
+    im.complete?go():im.addEventListener('load',go,{once:true});
+  });
+}
+const toMove=u=>({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});
+function offerPlay(){
+  const g=new Chess(P.p.fen);P.p.line.forEach(u=>g.move(toMove(u)));
+  const b=$('pzPlay');b.disabled=false;b.classList.toggle('hide',g.game_over());
+}
+function solved(){
+  P.over=true;P.p.solved=true;save();cats();explainPuzzle();offerPlay();
+  $('pzMsg').innerHTML=`✅ آفرین، درست حل کردی.${P.p.why.length?'<br>چرا: '+P.p.why.join('، ')+'.':''}`;
+}
+function tap(sq){
+  if(!P||P.over||P.wait)return;
+  if(P.play)return playTap(sq);
+  const pc=P.g.get(sq);
+  if(pc&&pc.color===P.me){P.sel=sq;pdraw();return;}
+  if(!P.sel)return;
+  const want=toMove(P.p.line[P.step]);
+  const m=P.g.move({from:P.sel,to:sq,promotion:want.promotion||'q'});
+  P.sel=null;
+  if(!m){pdraw();return;}
+  const right=(m.from===want.from&&m.to===want.to)||P.g.in_checkmate();
+  if(!right){P.g.undo();pdraw();$('pzMsg').textContent='❌ این بهترین حرکت نیست. دوباره امتحان کن.';return;}
+  P.last=m;P.hint=null;P.step++;pdraw();
+  if(P.g.in_checkmate()||P.step>=P.p.line.length){solved();return;}
+  $('pzMsg').textContent='درست بود! ادامه بده…';P.wait=true;
+  const cur=P;
+  setTimeout(()=>{
+    if(P!==cur||P.over)return;
+    P.last=P.g.move(toMove(P.p.line[P.step++]));P.wait=false;pdraw();
+    if(P.step>=P.p.line.length)solved();
+  },700);
+}
+function solution(){
+  const g=new Chess(P.p.fen),text=[];
+  P.p.line.forEach(u=>{const m=g.move(toMove(u));if(m){text.push(m.san);P.last=m;}});
+  P.g=g;P.over=true;P.sel=P.hint=null;pdraw();explainPuzzle();offerPlay();
+  $('pzMsg').innerHTML=`جواب: <bdi>${text.join(' ')}</bdi>${P.p.why.length?'<br>چرا: '+P.p.why.join('، ')+'.':''}`;
+}
+$('pzBuild').onclick=build;
+$('pzStop').onclick=()=>{quit=true;};
+$('pzCats').onclick=e=>{const b=e.target.closest('[data-c]');if(b)openPuzzle(b.dataset.c);};
+$('pboard').onclick=e=>{const c=e.target.closest('[data-sq]');if(c)tap(c.dataset.sq);};
+$('pzHint').onclick=()=>{if(P&&!P.play&&!P.over&&!P.wait){P.hint=toMove(P.p.line[P.step]).from;pdraw();}};
+$('pzSol').onclick=()=>{if(P&&!P.play)solution();};
+$('pzAgain').onclick=()=>{if(P)openPuzzle(P.cat,null,P.p);};
+$('pzNext').onclick=()=>{if(P)openPuzzle(P.cat,P.p.id);};
+/* ---------- Why is it better? (facts read from the board) ---------- */
+const asTurn=(fen,c)=>{const f=fen.split(' ');f[1]=c;f[3]='-';const g=new Chess();return g.load(f.join(' '))?g:null;};
+const SQ=[];'abcdefgh'.split('').forEach(f=>{for(let r=1;r<=8;r++)SQ.push(f+r);});
+const at=sq=>`<bdi>${sq}</bdi>`;
+/* pieces of colour c that the opponent can win right now */
+function loose(fen,c){
+  const g=asTurn(fen,c==='w'?'b':'w');if(!g)return [];
+  return SQ.filter(s=>{const p=g.get(s);return p&&p.color===c&&p.type!=='k'&&see(g,s)>0;});
+}
+const pawnFiles=(g,c)=>SQ.filter(s=>{const p=g.get(s);return p&&p.color===c&&p.type==='p';}).map(s=>s[0]);
+const doubled=(g,c)=>{const f=pawnFiles(g,c);return f.length-new Set(f).size;};
+function facts(m,num){
+  const out=[],me=m.color,op=me==='w'?'b':'w',before=new Chess(m.before),after=new Chess(m.after);
+  const was=loose(m.before,me),now=loose(m.after,me);
+  if(was.includes(m.from)&&!now.includes(m.to))out.push(`${NAME[m.piece]} تو در ${at(m.from)} در خطر بود و به جای امن می‌رود`);
+  was.filter(s=>s!==m.from&&!now.includes(s)&&after.get(s)).forEach(s=>out.push(`از ${NAME[after.get(s).type]} ${at(s)} که بی‌دفاع بود محافظت می‌کند`));
+  const mine=asTurn(m.after,me);
+  if(mine&&!now.includes(m.to)){
+    const hit=mine.moves({square:m.to,verbose:true}).filter(x=>x.captured&&x.captured!=='k'&&(VAL[x.captured]>VAL[m.piece]||loose(m.after,op).includes(x.to)));
+    hit.forEach(x=>out.push(`${NAME[x.captured]} حریف در ${at(x.to)} را تهدید می‌کند`));
+  }
+  if(m.san.includes('+'))out.push('کیش می‌دهد و حریف مجبور است اول جواب کیش را بدهد');
+  if(/[kq]/.test(m.flags))out.push('شاه را امن می‌کند و رخ را وارد بازی می‌کند');
+  if(num<=15&&(m.piece==='n'||m.piece==='b')&&m.from[1]===(me==='w'?'1':'8'))out.push(`${NAME[m.piece]} را از خانهٔ اولیه وارد بازی می‌کند (توسعه)`);
+  if(['d4','e4','d5','e5'].includes(m.to)&&(m.piece==='p'||m.piece==='n'))out.push('مرکز صفحه را می‌گیرد');
+  if(m.piece==='r'&&!pawnFiles(after,me).includes(m.to[0]))out.push(`رخ را روی ستون ${at(m.to[0])} که پیادهٔ خودی ندارد فعال می‌کند`);
+  const b0=asTurn(m.before,me);
+  if(b0&&mine&&'nbrq'.includes(m.piece)){
+    const x=b0.moves({square:m.from}).length,y=mine.moves({square:m.to}).length;
+    if(y>=x+3)out.push(`${NAME[m.piece]} فعال‌تر می‌شود: به جای ${fa(x)} خانه، ${fa(y)} حرکت دارد`);
+  }
+  if(doubled(after,op)>doubled(before,op))out.push('پیاده‌های حریف را دوبله (ضعیف) می‌کند');
+  return out;
+}
+/* a capture answered by a recapture on the same square */
+function trade(seq){
+  const a=seq[0],b=seq[1];
+  if(!a||!b||!a.captured||!b.captured||a.to!==b.to)return '';
+  const give=NAME[b.captured],get=NAME[a.captured],d=VAL[a.captured]-VAL[b.captured];
+  let t=`این یک تعویض است: ${give} می‌دهی و ${get} می‌گیری. `;
+  if(d>0)t+=`${get} باارزش‌تر است، پس ${fa(d)} امتیاز سود می‌کنی.`;
+  else{
+    const why=[],g=new Chess(b.after),g0=new Chess(a.before),op=b.color;
+    if(doubled(g,op)>doubled(g0,op))why.push('پیاده‌های حریف دوبله و ضعیف می‌شوند');
+    if(material(a.before,a.color)>0)why.push('چون از نظر مهره جلو هستی، ساده شدن بازی به نفع توست');
+    if(a.captured==='b'&&a.piece==='n')why.push('فیل حریف از صفحه حذف می‌شود');
+    if(loose(a.before,a.color).length)why.push('مهره‌ای که فشار می‌آورد از بازی خارج می‌شود');
+    t+=(d<0?'از نظر امتیاز ارزان‌تر می‌گیری، پس سودش در ادامهٔ دنباله است. ':'ارزش دو مهره برابر است. ')+(why.length?'برتری‌اش: '+why.join('، ')+'.':'برتری آن موقعیتی است و دلیل ساده‌ای روی صفحه ندارد؛ دنباله را ببین.');
+  }
+  return t;
+}
+function sentence(m){
+  const you=m.color===P.me,who=you?'تو':'حریف';
+  if(/[kq]/.test(m.flags))return `${who} قلعه ${you?'می‌روی':'می‌رود'}`;
+  let t=m.captured?`${who} با ${NAME[m.piece]}، ${NAME[m.captured]} ${at(m.to)} را ${you?'می‌زنی':'می‌زند'}`
+    :`${who} ${NAME[m.piece]} را از ${at(m.from)} به ${at(m.to)} ${you?'می‌بری':'می‌برد'}`;
+  if(m.san.includes('#'))t+=' (مات)';else if(m.san.includes('+'))t+=' (کیش)';
+  return t;
+}
+function standing(cp){
+  if(cp>90000)return 'تو مات می‌کنی';
+  if(cp<-90000)return 'حریف مات می‌کند';
+  const a=Math.abs(cp);
+  return a<50?'تقریباً مساوی':(cp>0?'تو ':'حریف ')+(a<150?'کمی بهتر':a<350?'با برتری واضح':'تقریباً برنده');
+}
+let steps=[];
+function explainPuzzle(){
+  const p=P.p,best=walk(p.fen,p.pv,7),bad=walk(p.fen,[p.mine,...p.reply],4);
+  steps=[best,bad];
+  const list=(seq,k)=>'<ol class="st">'+seq.map((m,i)=>`<li data-s="${k}" data-i="${i}">${sentence(m)}</li>`).join('')+'</ol>';
+  const why=best.length?[...new Set([...facts(best[0],p.num),...reasons(best,{mate:p.mate})])]:[];
+  const tr=trade(best);
+  let h=`<div class="box"><b>چرا <bdi>${best[0].san}</bdi> بهتر است؟</b>${tr?'<p>'+tr+'</p>':''}`;
+  h+=why.length?'<ul>'+why.map(x=>`<li>${x}</li>`).join('')+'</ul>':(tr?'':'<p>تهدید یا سود مهرهٔ فوری ندارد. برتری‌اش در ادامهٔ بازی است؛ دنباله را دنبال کن.</p>');
+  h+=`<p>با این حرکت: <b>${standing(p.cp)}</b><br>با حرکت خودت: <b>${standing(p.cpMine)}</b></p></div>`;
+  h+=`<div class="box"><b>✅ دنبالهٔ درست</b> (روی هر خط بزن)${list(best,0)}</div>`;
+  h+=`<div class="box"><b>❌ مشکل حرکت تو (<bdi>${p.played}</bdi>)</b>${list(bad,1)}`;
+  if(bad[1]&&bad[1].captured)h+=`<p>حرکت تو اجازه می‌دهد حریف ${NAME[bad[1].captured]} تو را در ${at(bad[1].to)} بزند.</p>`;
+  $('pzWhy').innerHTML=h+'</div>';
+}
+$('pzWhy').onclick=e=>{
+  const li=e.target.closest('[data-s]');if(!li||!P)return;
+  if(P.play)return;
+  const m=steps[+li.dataset.s][+li.dataset.i];
+  P.g=new Chess(m.after);P.last=m;P.over=true;P.sel=P.hint=null;pdraw();
+  document.querySelectorAll('#pzWhy [data-s]').forEach(x=>x.classList.toggle('on',x===li));
+  $('pboard').scrollIntoView({block:'start'});
+};
+/* ---------- Shared small board ---------- */
+function mini(el,get,{flip=false,sel=null,dots=[],last=[]}={}){
+  let out='';
+  for(let i=0;i<64;i++){
+    const n=flip?63-i:i,f=n%8,rank=8-Math.floor(n/8),sq='abcdefgh'[f]+rank,p=get(sq);
+    let c='sq';
+    if((f+rank)%2)c+=' d';
+    if(last.includes(sq))c+=' last';
+    if(sq===sel)c+=' best';
+    if(dots.includes(sq))c+=' dot';
+    out+=`<div class="${c}" data-sq="${sq}">${p?`<canvas width="180" height="180" data-p="${p.color+p.type}"></canvas>`:''}${i%8===0?`<span class="co rk">${rank}</span>`:''}${i>55?`<span class="co fl">${'abcdefgh'[f]}</span>`:''}</div>`;
+  }
+  el.innerHTML=out;
+  el.querySelectorAll('canvas').forEach(cv=>{
+    const im=IMG[cv.dataset.p],go=()=>cv.getContext('2d').drawImage(im,0,0,180,180);
+    im.complete?go():im.addEventListener('load',go,{once:true});
+  });
+}
+
+/* ---------- Play on against the engine ---------- */
+let bot=null;
+const LEVELS={easy:[0,2],mid:[5,5],hard:[12,9]};
+async function playOn(){
+  if(!P)return;
+  const cur=P,b=$('pzPlay');b.disabled=true;$('pzMsg').textContent='در حال آماده کردن حریف…';
+  try{
+    if(!bot){bot=await startEngine();bot.postMessage('setoption name MultiPV value 1');}
+  }catch(e){$('pzMsg').textContent='موتور بارگذاری نشد. اینترنت را بررسی کن و دوباره بزن.';b.disabled=false;return;}
+  if(P!==cur)return;
+  /* continue from the end of the correct line */
+  const g=new Chess(cur.p.fen);let last=null;
+  cur.p.line.forEach(u=>{last=g.move(toMove(u))||last;});
+  Object.assign(cur,{g,last,play:true,over:false,wait:false,sel:null,hint:null,hist:[]});
+  $('pzWhy').innerHTML='';b.classList.add('hide');$('pzPlayBar').classList.remove('hide');
+  pdraw();turn();$('pboard').scrollIntoView({block:'center'});
+}
+function ended(){
+  const g=P.g;if(!g.game_over())return false;
+  P.over=true;
+  $('pzMsg').textContent=g.in_checkmate()?(g.turn()===P.me?'مات شدی. با «برگشت حرکت» دوباره امتحان کن.':'🏆 مات کردی! بازی را بردی.'):g.in_stalemate()?'پات شد؛ بازی مساوی است.':'بازی مساوی شد.';
+  return true;
+}
+function turn(){
+  if(ended())return;
+  if(P.g.turn()===P.me){$('pzMsg').textContent=P.g.in_check()?'کیش هستی! نوبت توست.':'نوبت توست.';return;}
+  P.wait=true;$('pzMsg').textContent='حریف فکر می‌کند…';
+  const cur=P,fen=P.g.fen(),[skill,depth]=LEVELS[$('pzLevel').value];
+  bot.onmessage=e=>{
+    const s=String(e.data);if(!s.startsWith('bestmove'))return;
+    if(P!==cur||!cur.play||cur.g.fen()!==fen)return;
+    cur.last=cur.g.move(toMove(s.split(' ')[1]));cur.wait=false;pdraw();turn();
+  };
+  bot.postMessage('setoption name Skill Level value '+skill);
+  bot.postMessage('position fen '+fen);
+  bot.postMessage('go depth '+depth);
+}
+function playTap(sq){
+  const pc=P.g.get(sq);
+  if(pc&&pc.color===P.me){P.sel=sq;pdraw();return;}
+  if(!P.sel)return;
+  const m=P.g.move({from:P.sel,to:sq,promotion:'q'});P.sel=null;
+  if(m){P.hist.push(1);P.last=m;}
+  pdraw();if(m)turn();
+}
+$('pzPlay').onclick=playOn;
+$('pzUndo').onclick=()=>{
+  if(!P||!P.play||!P.hist.length||(P.wait&&!P.over))return;
+  if(P.g.turn()===P.me)P.g.undo();
+  P.g.undo();P.hist.pop();P.over=false;P.sel=P.last=null;pdraw();turn();
+};
+
+/* ---------- Beginner lessons ---------- */
+const PIECES={
+ p:['پیاده','Pawn','فقط رو به جلو می‌رود: یک خانه، و از خانهٔ شروع می‌تواند دو خانه برود. مهره را اُریب (مورب) می‌زند. اگر به آخر صفحه برسد، به وزیر، رخ، فیل یا اسب تبدیل می‌شود.','e2',['d3','e5','f6','e7']],
+ n:['اسب','Knight','به شکل L حرکت می‌کند: دو خانه در یک جهت و یک خانه به پهلو. تنها مهره‌ای است که از روی بقیه می‌پرد.','b1',['c3','e4','f6','g8']],
+ b:['فیل','Bishop','فقط اُریب حرکت می‌کند، هر چند خانه که راه باز باشد. همیشه روی خانه‌های همان رنگ می‌ماند.','c1',['f4','d6','g3','b8']],
+ r:['رخ','Rook','مستقیم حرکت می‌کند: بالا، پایین، چپ و راست، هر چند خانه که راه باز باشد.','a1',['a5','e5','e8','h8']],
+ q:['وزیر','Queen','هم مثل رخ و هم مثل فیل حرکت می‌کند. قوی‌ترین مهره است.','d1',['d5','g8','b6','h1']],
+ k:['شاه','King','در هر جهت فقط یک خانه می‌رود و هرگز نباید به خانه‌ای برود که زیر حمله است. اگر مات شود بازی تمام است.','e1',['e2','f3','f4','e5']]};
+/* movement on an otherwise empty practice board */
+function reach(board,from){
+  const {type}=board[from],f=from.charCodeAt(0)-97,r=+from[1]-1,out=[];
+  const sq=(x,y)=>x>=0&&x<8&&y>=0&&y<8?'abcdefgh'[x]+(y+1):null;
+  const ray=(dirs,far)=>dirs.forEach(([dx,dy])=>{for(let i=1;i<=(far?7:1);i++){const s=sq(f+dx*i,r+dy*i);if(!s)break;out.push(s);if(board[s])break;}});
+  const line=[[1,0],[-1,0],[0,1],[0,-1]],diag=[[1,1],[1,-1],[-1,1],[-1,-1]];
+  if(type==='p'){
+    const one=sq(f,r+1),two=sq(f,r+2);
+    if(one&&!board[one]){out.push(one);if(r===1&&!board[two])out.push(two);}
+    [sq(f-1,r+1),sq(f+1,r+1)].forEach(s=>{if(s&&board[s])out.push(s);});
+  }else if(type==='n')ray([[1,2],[2,1],[2,-1],[1,-2],[-1,-2],[-2,-1],[-2,1],[-1,2]]);
+  else ray(type==='r'?line:type==='b'?diag:[...line,...diag],type!=='k');
+  return type==='k'?out.filter(x=>!guarded(board,x)):out;
+}
+let L={};
+const box=()=>$('lnBody');
+function pieceLesson(t){
+  const [name,en,text,start,food]=PIECES[t];
+  const board={[start]:{type:t,color:'w'}};food.forEach(s=>board[s]={type:'p',color:'b'});
+  L={t,board,at:start,left:food.length,moves:0};
+  box().innerHTML=`<div class="chips2">${Object.entries(PIECES).map(([k,v])=>`<button data-piece="${k}" class="${k===t?'on':''}">${v[0]}</button>`).join('')}</div>
+   <div class="card"><b>${name}</b> (<bdi>${en}</bdi>)<br>${text}<br>🎯 تمرین: همهٔ پیاده‌های سیاه را بزن. روی خانه‌های نقطه‌دار بزن.</div><div class="bd" id="lnBoard"></div><div class="card" id="lnMsg">${name} روی خانهٔ <bdi>${start}</bdi> است.</div><button data-piece="${t}">⟲ از اول</button>`;
+  lessonDraw();
+}
+function lessonDraw(last=[]){
+  mini($('lnBoard'),s=>L.board[s],{sel:L.at,dots:reach(L.board,L.at),last});
+  $('lnBoard').onclick=e=>{
+    const c=e.target.closest('[data-sq]');if(!c)return;
+    const to=c.dataset.sq;if(!reach(L.board,L.at).includes(to)){if(L.t==='k'&&guarded(L.board,to))$('lnMsg').textContent='⛔ این خانه زیر حملهٔ پیاده است؛ شاه نمی‌تواند آنجا برود و مهرهٔ دفاع‌شده را بزند.';return;}
+    const from=L.at,p=L.board[from],ate=!!L.board[to];
+    if(ate)L.left--;
+    delete L.board[from];L.board[to]=p;L.at=to;L.moves++;
+    let extra='';
+    if(p.type==='p'&&to[1]==='8'){L.board[to]={type:'q',color:'w'};extra=' و وزیر شد!';}
+    const stuck=L.left&&!reach(L.board,to).length;
+    $('lnMsg').innerHTML=`حرکت ${PIECES[p.type][0]}: <b><bdi>${{p:'',n:'N',b:'B',r:'R',q:'Q',k:'K'}[p.type]}${ate?(p.type==='p'?from[0]:'')+'x':''}${to}${extra?'=Q':''}</bdi></b><br>${PIECES[L.t][0]} از <bdi>${from}</bdi> به <bdi>${to}</bdi> رفت${ate?' و پیاده را زد':''}${extra}<br>${L.left?(stuck?'دیگر راهی نیست؛ «از اول» را بزن.':fa(L.left)+' پیاده مانده.'):`🎉 آفرین! با ${fa(L.moves)} حرکت همه را زدی.`}`;
+    lessonDraw([from,to]);
+  };
+}
+/* square names */
+function squareLesson(){
+  L={ask:null,ok:0,all:0};
+  box().innerHTML=`<div class="card">ستون‌ها از چپ به راست <bdi>a</bdi> تا <bdi>h</bdi> و ردیف‌ها از پایین به بالا <bdi>1</bdi> تا <bdi>8</bdi> هستند (از دید سفید). اسم هر خانه، اول حرف ستون و بعد عدد ردیف است، مثل <bdi>e4</bdi>.<br>اسم حرکت‌ها: <bdi>N</bdi>=اسب، <bdi>B</bdi>=فیل، <bdi>R</bdi>=رخ، <bdi>Q</bdi>=وزیر، <bdi>K</bdi>=شاه؛ پیاده حرف ندارد. <bdi>x</bdi> یعنی زدن، <bdi>+</bdi> کیش، <bdi>#</bdi> مات، <bdi>O-O</bdi> قلعه.</div>
+  <div class="card" id="lnMsg">روی هر خانه بزن تا اسمش را ببینی.</div><div class="bd" id="lnBoard"></div><button id="lnQuiz">🎯 شروع تمرین: خانه را پیدا کن</button>`;
+  const rnd=()=>'abcdefgh'[Math.random()*8|0]+(1+(Math.random()*8|0));
+  const draw=(sel)=>mini($('lnBoard'),()=>null,{sel});
+  draw();
+  $('lnQuiz').onclick=()=>{L={ask:rnd(),ok:0,all:0};$('lnMsg').innerHTML=`خانهٔ <b><bdi>${L.ask}</bdi></b> را بزن.`;draw();};
+  $('lnBoard').onclick=e=>{
+    const c=e.target.closest('[data-sq]');if(!c)return;const s=c.dataset.sq;
+    if(!L.ask){$('lnMsg').innerHTML=`این خانه <b><bdi>${s}</bdi></b> است: ستون <bdi>${s[0]}</bdi>، ردیف <bdi>${s[1]}</bdi>.`;draw(s);return;}
+    L.all++;const right=s===L.ask;if(right)L.ok++;
+    const was=L.ask;L.ask=rnd();
+    $('lnMsg').innerHTML=`${right?'✅ درست':`❌ آنجا <bdi>${s}</bdi> بود؛ <bdi>${was}</bdi> خانهٔ آبی‌دار است`} (${fa(L.ok)} از ${fa(L.all)})<br>حالا <b><bdi>${L.ask}</bdi></b> را بزن.`;
+    draw(was);
+  };
+}
+/* concept puzzles: [title, explanation, fen, task, accepted SAN moves, why] */
+const BASIC=[
+['کیش','کیش یعنی شاه زیر حمله است و باید همان لحظه نجاتش داد.','4k3/8/8/8/8/8/8/R3K3 w - - 0 1','با رخ کیش بده.',['Ra8+'],'رخ در ردیف هشتم شاه را نشانه می‌گیرد.'],
+['فرار از کیش','سه راه داری: شاه فرار کند، مهره‌ای جلوی کیش بایستد، یا مهرهٔ کیش‌دهنده زده شود.','4r1k1/8/8/8/8/8/3B4/4K3 w - - 0 1','جلوی کیش را با فیل ببند.',['Be3'],'فیل بین رخ و شاه ایستاد.'],
+['زدن مهرهٔ کیش‌دهنده','گاهی بهترین دفاع، زدن مهرهٔ مهاجم است.','6k1/8/8/8/8/2B5/8/r3K3 w - - 0 1','رخی که کیش داده را بزن.',['Bxa1'],'فیل رخ را زد؛ کیش تمام شد و یک رخ هم گرفتی.'],
+['حمله و تهدید','تهدید یعنی در حرکت بعد می‌توانی چیزی به دست بیاوری.','6k1/8/8/3q4/8/8/4B1P1/7K w - - 0 1','با فیل به وزیر حمله کن، جایی که پشتیبان داشته باشد.',['Bf3'],'وزیر زیر حمله است و پیاده از فیل محافظت می‌کند.'],
+['گرفتن مهرهٔ بی‌دفاع','اول همیشه ببین حریف مهرهٔ بدون محافظ دارد یا نه.','4k3/8/8/3r4/8/8/3Q4/4K3 w - - 0 1','مهرهٔ مجانی را بزن.',['Qxd5'],'رخ هیچ محافظی نداشت.'],
+['چنگال','چنگال یعنی یک مهره هم‌زمان به دو مهره حمله کند.','r3k3/8/8/3N4/8/8/8/4K3 w - - 0 1','با اسب چنگال بزن.',['Nc7+'],'اسب هم کیش داد و هم به رخ حمله کرد. شاه باید فرار کند و رخ از دست می‌رود.'],
+['چنگال پیاده','حتی پیاده هم می‌تواند دو مهره را با هم تهدید کند.','4k3/8/8/2n1b3/8/8/3P4/4K3 w - - 0 1','با پیاده چنگال بزن.',['d4'],'پیاده به اسب و فیل حمله کرد.'],
+['آچمز (میخ)','مهره‌ای که اگر تکان بخورد مهرهٔ باارزش‌تر پشتش زده می‌شود.','4k3/8/2n5/8/8/8/8/4KB2 w - - 0 1','اسب را آچمز کن.',['Bb5'],'اسب نمی‌تواند حرکت کند، چون پشتش شاه است.'],
+['سیخ','برعکس آچمز: مهرهٔ باارزش جلوست و وقتی فرار کند، مهرهٔ پشتی زده می‌شود.','4q3/8/8/4k3/8/8/8/R5K1 w - - 0 1','با رخ سیخ بزن.',['Re1+'],'شاه باید کنار برود و بعد رخ وزیر را می‌زند.'],
+['مات: ردیف آخر','مات یعنی شاه کیش است و هیچ راه نجاتی ندارد.','6k1/5ppp/8/8/8/8/8/3R2K1 w - - 0 1','در یک حرکت مات کن.',['Rd8#'],'پیاده‌های خود سیاه راه فرار شاهش را بسته‌اند.'],
+['مات با وزیر و شاه','شاه خودت از وزیر محافظت می‌کند.','6k1/8/6K1/8/8/8/1Q6/8 w - - 0 1','در یک حرکت مات کن.',['Qg7#','Qb8#'],'شاه حریف هیچ خانهٔ امنی ندارد.'],
+['مات با دو رخ','یک رخ راه فرار را می‌بندد و دیگری مات می‌کند.','7k/R7/8/8/8/8/8/1R4K1 w - - 0 1','در یک حرکت مات کن.',['Rb8#'],'یک رخ ردیف هفتم را بسته است.'],
+['پات','اگر حریف کیش نیست ولی هیچ حرکت مجازی ندارد، بازی مساوی است. وقتی جلو هستی مراقبش باش!','k7/8/1K6/8/8/8/2Q5/8 w - - 0 1','مات کن، ولی مراقب پات باش.',['Qc8#'],'اگر وزیر جای اشتباه می‌بردی، پات می‌شد.'],
+['قلعه','شاه دو خانه به سمت رخ می‌رود و رخ از روی آن می‌پرد. شرط: هیچ‌کدام قبلاً حرکت نکرده باشند، بینشان خالی باشد و شاه کیش نباشد و از خانهٔ زیر حمله رد نشود.','4k3/8/8/8/8/8/5PPP/4K2R w K - 0 1','قلعهٔ کوچک برو (اول روی شاه بزن).',['O-O'],'شاه امن شد و رخ وارد بازی شد.'],
+['آنپاسان','اگر پیادهٔ حریف دو خانه بیاید و کنار پیادهٔ تو بایستد، فقط در حرکت بلافاصلهٔ بعد می‌توانی مثل اینکه یک خانه آمده آن را بزنی.','4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 2','پیادهٔ سیاه را آنپاسان بزن.',['exd6'],'این قانون ویژهٔ پیاده است.'],
+['ارتقای پیاده','پیاده‌ای که به آخر برسد تبدیل می‌شود.','8/4P1k1/8/8/8/8/8/4K3 w - - 0 1','پیاده را وزیر کن.',['e8=Q'],'حالا یک وزیر تازه داری. (اینجا خودکار وزیر می‌شود.)']];
+const clean=s=>s.replace(/[+#]/g,'');
+function conceptLesson(i,k=0){
+  const [title,info,,task,,why]=BASIC[i],set=drills(i),[fen,ok]=set[k];
+  L={i,g:new Chess(fen),sel:null,done:false};
+  box().innerHTML=`<select id="lnPick">${BASIC.map((b,k)=>`<option value="${k}" ${k===i?'selected':''}>${fa(k+1)}. ${b[0]}</option>`).join('')}</select>
+  <div class="card"><b>${title}</b><br>${info}<br>🎯 ${task}</div><div class="bd" id="lnBoard"></div><div class="card" id="lnMsg">نوبت سفید است.</div>
+  <div class="row"><button data-concept="${i}" data-k="${k}">⟲ از اول</button><button data-concept="${i}" data-k="${(k+1)%set.length}">تمرین ${fa(k+1)} از ${fa(set.length)} ◀</button><button data-concept="${(i+1)%BASIC.length}" style="flex:1">درس بعدی</button></div>`;
+  $('lnPick').onchange=e=>conceptLesson(+e.target.value);
+  const draw=(last=[])=>mini($('lnBoard'),s=>L.g.get(s),{sel:L.sel,dots:L.sel?L.g.moves({square:L.sel,verbose:true}).map(m=>m.to):[],last});
+  draw();
+  $('lnBoard').onclick=e=>{
+    const c=e.target.closest('[data-sq]');if(!c||L.done)return;const s=c.dataset.sq,p=L.g.get(s);
+    if(p&&p.color==='w'){L.sel=s;draw();return;}
+    if(!L.sel)return;
+    const m=L.g.move({from:L.sel,to:s,promotion:'q'});L.sel=null;
+    if(!m){draw();return;}
+    if(ok.some(x=>clean(x)===clean(m.san))||(ok[0].endsWith('#')&&L.g.in_checkmate())){L.done=true;$('lnMsg').innerHTML=`✅ آفرین! ${why} (<bdi>${m.san}</bdi>)`;draw([m.from,m.to]);}
+    else{const stale=L.g.in_stalemate();L.g.undo();draw();$('lnMsg').textContent=stale?'این حرکت پات می‌کند و مساوی می‌شود! دوباره.':'این حرکت مجاز است، ولی هدف این درس نیست. دوباره امتحان کن.';}
+  };
+}
+/* ---------- Openings: each move may carry a note after | ---------- */
+const OPEN=[
+{n:'سیستم لندن',s:'w',i:'آرایشی ساده و محکم برای سفید: فیل به f4 و پیاده‌ها روی d4، e3 و c3.',v:[
+['خط اصلی مقابل d5','d4|مرکز را می‌گیرد;d5;Bf4|فیل پیش از e3 بیرون می‌آید تا پشت پیاده نماند;Nf6;e3|از d4 محافظت و راه فیل دیگر را باز می‌کند;c5|سیاه به مرکز حمله می‌کند;c3|هرم محکم پیاده‌ها;Nc6;Nd2|اسب بدون بستن c3 توسعه می‌یابد;e6;Ngf3;Bd6|سیاه می‌خواهد فیل خوبت را عوض کند;Bg3|اگر بزند، با h پیاده پس می‌گیری و ستون h باز می‌شود;O-O;Bd3|فیل به سمت شاه سیاه نشانه می‌رود'],
+['مقابل آرایش هندی (g6)','d4;Nf6;Bf4;g6;Nf3;Bg7;e3;O-O;Be2|آرام و امن;d6;h3|خانهٔ h2 را برای فیل نگه می‌دارد;c5;c3'],
+['وزیر زودهنگام سیاه به b6','d4;d5;Bf4;c5;e3;Nc6;c3;Qb6|به پیادهٔ b2 فشار می‌آورد;Qb3|دفاع از b2 با پیشنهاد تعویض وزیر;c4;Qc2;Bf5|وزیر را هدف می‌گیرد;Qc1|امن است و هنوز b2 را نگه می‌دارد']]},
+{n:'گشایش ایتالیایی',s:'w',i:'توسعهٔ سریع و نشانه گرفتن خانهٔ ضعیف f7.',v:[
+['جوکو پیانو (آرام)','e4|مرکز و باز کردن راه فیل و وزیر;e5;Nf3|به e5 حمله می‌کند;Nc6|دفاع از e5;Bc4|فیل f7 را هدف می‌گیرد;Bc5;c3|آمادهٔ d4;Nf6;d3|از e4 محافظت می‌کند;d6;O-O|شاه امن;O-O;Re1'],
+['دفاع دو اسب','e4;e5;Nf3;Nc6;Bc4;Nf6|به e4 حمله می‌کند;Ng5|دو مهره روی f7;d5|تنها راه خوب دفاع;exd5;Na5|به فیل حمله می‌کند و پیاده را پس نمی‌گیرد;Bb5+;c6;dxc6;bxc6;Be2|سفید یک پیاده جلو است و سیاه فعالیت دارد'],
+['گامبی اوانز','e4;e5;Nf3;Nc6;Bc4;Bc5;b4|پیاده می‌دهی تا سریع‌تر مرکز بسازی;Bxb4;c3|با حمله به فیل وقت می‌خری;Ba5;d4|مرکز بزرگ;exd4;O-O']]},
+{n:'روی لوپز',s:'w',i:'فشار بلندمدت: فیل به اسبی که از e5 محافظت می‌کند حمله می‌کند.',v:[
+['خط بسته (اصلی)','e4;e5;Nf3;Nc6;Bb5|به مدافع e5 فشار می‌آورد;a6|از فیل سؤال می‌کند;Ba4|فشار را نگه می‌دارد;Nf6;O-O;Be7;Re1|از e4 محافظت می‌کند;b5;Bb3;d6;c3|آمادهٔ d4 و خانهٔ عقب‌نشینی برای فیل;O-O;h3|جلوی آچمز شدن اسب با Bg4 را می‌گیرد'],
+['دفاع برلین','e4;e5;Nf3;Nc6;Bb5;Nf6;O-O;Nxe4;d4|مرکز را باز کن;Nd6;Bxc6;dxc6;dxe5;Nf5;Qxd8+|زود به آخربازی می‌رود;Kxd8|سیاه دیگر نمی‌تواند قلعه برود'],
+['خط تعویضی','e4;e5;Nf3;Nc6;Bb5;a6;Bxc6|پیاده‌های سیاه دوبله می‌شوند;dxc6;O-O|بلافاصله زدن e5 با Nxe5 سودی ندارد، چون Qd4 پیاده را پس می‌گیرد;f6;d4;exd4;Nxd4']]},
+{n:'دفاع کاروکان',s:'b',i:'محکم برای سیاه: اول c6 و بعد d5، بدون زندانی کردن فیل c8.',v:[
+['کلاسیک','e4;c6|آمادهٔ d5;d4;d5|به مرکز سفید حمله می‌کند;Nc3;dxe4;Nxe4;Bf5|فیل پیش از e6 بیرون می‌آید;Ng3;Bg6;h4|سفید می‌خواهد فیل را گیر بیندازد;h6|برای فیل خانهٔ فرار h7 می‌سازد;Nf3;Nd7'],
+['خط پیشروی','e4;c6;d4;d5;e5;Bf5|فیل بیرون از زنجیر پیاده;Nf3;e6;Be2;c5|به پایهٔ مرکز سفید ضربه می‌زند;Be3'],
+['خط تعویضی','e4;c6;d4;d5;exd5;cxd5;Bd3;Nc6;c3;Nf6;Bf4;Bg4|اسب یا وزیر را زیر فشار می‌گذارد']]},
+{n:'دفاع سیسیلی',s:'b',i:'جنگی‌ترین جواب به e4: از پهلو برای d4 می‌جنگی.',v:[
+['نایدورف','e4;c5|کنترل d4;Nf3;d6;d4;cxd4|پیادهٔ کناری را با پیادهٔ مرکزی عوض می‌کنی;Nxd4;Nf6;Nc3;a6|خانهٔ b5 را می‌بندد;Be3;e5|اسب را عقب می‌راند;Nb3;Be6'],
+['اژدها','e4;c5;Nf3;d6;d4;cxd4;Nxd4;Nf6;Nc3;g6|فیل از g7 قطر بزرگ را می‌گیرد;Be3;Bg7;f3;O-O;Qd2;Nc6'],
+['آلاپین (c3)','e4;c5;c3;d5|بهترین لحظه برای ضربه به مرکز;exd5;Qxd5|اسب c3 ندارد که وزیر را بزند;d4;Nf6;Nf3;e6'],
+['سیسیلی بسته','e4;c5;Nc3;Nc6;g3;g6;Bg2;Bg7;d3;d6']]},
+{n:'دفاع هندی شاه',s:'b',i:'اول قلعه، بعد ضربه به مرکز سفید با e5 یا c5.',v:[
+['کلاسیک','d4;Nf6;c4;g6;Nc3;Bg7;e4;d6|جلوی e5 سفید را می‌گیرد;Nf3;O-O;Be2;e5|ضربهٔ اصلی به مرکز;O-O;Nc6;d5;Ne7|بعد معمولاً f5 و حمله به شاه'],
+['زامیش','d4;Nf6;c4;g6;Nc3;Bg7;e4;d6;f3|مرکز را محکم می‌کند;O-O;Be3;e5;d5'],
+['فیانکتو','d4;Nf6;c4;g6;Nf3;Bg7;g3;O-O;Bg2;d6;O-O;Nbd7|آمادهٔ e5;Nc3;e5']]}];
+
+let O=null;
+function openingLesson(a=0,b=0){
+  const o=OPEN[a],v=o.v[b],steps=v[1].split(';').map(x=>x.split('|'));
+  O={a,b,o,steps,i:0,drill:false,sel:null,g:new Chess(),last:[]};
+  box().innerHTML=`<select id="opA">${OPEN.map((x,k)=>`<option value="${k}" ${k===a?'selected':''}>${x.n} (برای ${x.s==='w'?'سفید':'سیاه'})</option>`).join('')}</select>
+  <select id="opB">${o.v.map((x,k)=>`<option value="${k}" ${k===b?'selected':''}>شاخه ${fa(k+1)}: ${x[0]}</option>`).join('')}</select>
+  <div class="card">${o.i}</div><div class="bd" id="lnBoard"></div><div class="card" id="lnMsg"></div>
+  <div class="row"><button id="opFirst">⏮</button><button id="opPrev" style="flex:1">◀ قبلی</button><button id="opNext" style="flex:1">بعدی ▶</button></div><button id="opDrill">🎯 تمرین: خودم حرکت‌ها را بزنم</button><div class="card" id="opList" dir="ltr"></div>`;
+  $('opA').onchange=e=>openingLesson(+e.target.value,0);
+  $('opB').onchange=e=>openingLesson(a,+e.target.value);
+  $('opFirst').onclick=()=>{O.drill=false;opGo(0);};
+  $('opPrev').onclick=()=>{O.drill=false;opGo(O.i-1);};
+  $('opNext').onclick=()=>{O.drill=false;opGo(O.i+1);};
+  $('opList').onclick=e=>{const s=e.target.closest('[data-ply]');if(s){O.drill=false;opGo(+s.dataset.ply);}};
+  $('opDrill').onclick=()=>{O.drill=true;opGo(0);opAuto();};
+  $('lnBoard').onclick=opTap;
+  opGo(0);
+}
+function opGo(i){
+  O.i=Math.max(0,Math.min(O.steps.length,i));O.g=new Chess();O.sel=null;let m=null;
+  for(let k=0;k<O.i;k++)m=O.g.move(O.steps[k][0]);
+  O.last=m?[m.from,m.to]:[];
+  const note=O.i&&O.steps[O.i-1][1];
+  $('lnMsg').innerHTML=m?`${m.color==='w'?'سفید':'سیاه'}: ${NAME[m.piece]} از <bdi>${m.from}</bdi> به <bdi>${m.to}</bdi> (<bdi>${m.san}</bdi>)${note?'<br>💡 '+note:''}${O.i===O.steps.length?'<br>🏁 پایان این شاخه.':''}`:'«بعدی» را بزن یا تمرین را شروع کن.';
+  $('opList').innerHTML=O.drill?'':O.steps.map((s,k)=>`<span data-ply="${k+1}" class="${k+1===O.i?'on':''}">${k%2?'':(k/2+1)+'.'} ${s[0]}</span>`).join(' ');
+  opDraw();
+}
+function opDraw(){
+  mini($('lnBoard'),s=>O.g.get(s),{flip:O.o.s==='b',sel:O.sel,last:O.last,dots:O.sel?O.g.moves({square:O.sel,verbose:true}).map(m=>m.to):[]});
+}
+/* in practice mode the other side plays by itself */
+function opAuto(){
+  const cur=O;
+  if(!O.drill||O.i>=O.steps.length||O.g.turn()===O.o.s)return;
+  setTimeout(()=>{if(O===cur&&cur.drill&&cur.g.turn()!==cur.o.s&&cur.i<cur.steps.length){opGo(cur.i+1);opAuto();}},700);
+}
+function opTap(e){
+  const c=e.target.closest('[data-sq]');if(!c||!O.drill||O.i>=O.steps.length||O.g.turn()!==O.o.s)return;
+  const s=c.dataset.sq,p=O.g.get(s);
+  if(p&&p.color===O.o.s){O.sel=s;opDraw();return;}
+  if(!O.sel)return;
+  const m=O.g.move({from:O.sel,to:s,promotion:'q'});O.sel=null;
+  if(!m){opDraw();return;}
+  if(clean(m.san)===clean(O.steps[O.i][0])){opGo(O.i+1);opAuto();}
+  else{O.g.undo();opDraw();$('lnMsg').innerHTML=`❌ در این شاخه حرکت دیگری بازی می‌شود: مهرهٔ خانهٔ <bdi>${(()=>{const h=O.g.move(O.steps[O.i][0]);O.g.undo();return h.from;})()}</bdi> را ببین.`;}
+}
+$('lnTabs').onclick=e=>{
+  const t=e.target.closest('[data-tab]');if(!t)return;
+  $('lnTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===t));
+  O=null;
+  ({pieces:()=>pieceLesson('p'),squares:squareLesson,concepts:()=>conceptLesson(0),openings:()=>openingLesson()})[t.dataset.tab]();
+};
+$('lnBody').addEventListener('click',e=>{
+  const p=e.target.closest('[data-piece]'),c=e.target.closest('[data-concept]');
+  if(p)pieceLesson(p.dataset.piece);
+  if(c)conceptLesson(+c.dataset.concept,+(c.dataset.k||0));
+});
+cats();
+</script>
+<style>
+.page{display:none}.page.on{display:block}
+#home button,.list button{display:block;width:100%;text-align:right;background:#312e2b;margin:8px 0;padding:14px;border-right:5px solid #81b64c}
+#ln>summary{display:none}
+#gb.pvp canvas[data-p^="b"],#top.pvp{transform:rotate(180deg)}
+.who{text-align:center;padding:8px;background:#312e2b;border-radius:6px}
+</style>
+<script>
+/* ---------- v12 ---------- */
+function guarded(b,s){return [-1,1].some(d=>{const p=b[String.fromCharCode(s.charCodeAt(0)+d)+(+s[1]+1)];return p&&p.type==='p'&&p.color==='b';});}
+const EXTRA={
+ 'مات با دو رخ':[['4k3/R7/8/8/8/8/8/1R4K1 w - - 0 1',['Rb8#']],['2k5/7R/8/8/8/8/8/6RK w - - 0 1',['Rg8#']],['5k2/R7/8/8/8/8/8/3R2K1 w - - 0 1',['Rd8#']]],
+ 'پات':[['7k/8/5K2/8/8/8/8/6Q1 w - - 0 1',['Qg7#']],['k7/8/2K5/8/8/8/8/1Q6 w - - 0 1',['Qb7#']],['4k3/8/4K3/8/8/8/8/Q7 w - - 0 1',['Qa8#']]],
+ 'قلعه':[['4k3/8/8/8/8/8/PPP5/R3K3 w Q - 0 1',['O-O-O']],['r3k2r/pppp1ppp/8/8/8/8/5PPP/4K2R w Kkq - 0 1',['O-O']],['4k3/8/8/8/8/8/PPP2PPP/R3K2R w KQ - 0 1',['O-O','O-O-O']]]};
+/* extra practice: the same pattern mirrored or shifted, kept only if still legal */
+function drills(i){
+  const [title,,fen,,ok]=BASIC[i],out=[[fen,ok],...(EXTRA[title]||[])],f=fen.split(' ');
+  for(const [mir,sh] of [[1,0],[0,-1],[0,1],[1,-1],[1,1],[0,-2],[0,2],[1,-2],[1,2]]){
+    if(out.length>=4||f[2]!=='-')break;
+    const x=n=>(mir?7-n:n)+sh,sq=a=>x(a.charCodeAt(0)-97)>=0&&x(a.charCodeAt(0)-97)<8?'abcdefgh'[x(a.charCodeAt(0)-97)]+a[1]:null;
+    let bad=false;
+    const rows=f[0].split('/').map(r=>{const a=Array(8).fill('1');let c=0;for(const ch of r){if(+ch){c+=+ch;continue;}const n=x(c++);if(n<0||n>7)bad=true;else a[n]=ch;}return a.join('').replace(/1+/g,m=>m.length);});
+    if(bad)continue;
+    const nf=[rows.join('/'),f[1],'-',f[3]==='-'?'-':sq(f[3]),f[4],f[5]].join(' '),g=new Chess(),ans=[];
+    if(!g.load(nf))continue;
+    ok.forEach(san=>{const o=new Chess(fen).move(san,{sloppy:true});if(!o||!sq(o.from)||!sq(o.to))return;const m=g.move({from:sq(o.from),to:sq(o.to),promotion:o.promotion});if(m){if(m.san.slice(-1)===san.slice(-1)||!/[+#]/.test(san))ans.push(m.san);g.undo();}});
+    if(ans.length&&!out.some(v=>v[0]===nf))out.push([nf,ans]);
+  }
+  return out;
+}
+/* pages */
+const PAGES={learn:'🎓 آموزش مبتدی',cc:'🔍 تحلیل بازی Chess.com و پازل‌هایش',bots:'🤖 بازی با ربات‌ها',pvp:'👥 بازی دو نفرهٔ آفلاین',puz:'🧩 پازل‌ها'};
+const h=document.querySelector('h1'),mk=(id,html='')=>{const d=document.createElement('div');d.id=id;d.className='page';d.innerHTML=html;document.body.insertBefore(d,document.querySelector('script'));return d;};
+const parts=[$('user').parentNode,$('depth').parentNode,$('pgn').parentNode,$('pz'),$('status'),$('games'),$('more'),$('review')];
+mk('home',Object.entries(PAGES).map(([k,v])=>`<button data-go="${k}">${v}</button>`).join(''));
+const nav=document.createElement('button');nav.textContent='→ منوی اصلی';nav.onclick=()=>go2('home');h.after(nav);
+mk('learn').append($('ln'));$('ln').open=true;
+mk('cc').append(...parts);
+/* levels: chance of a random move, engine skill, depth */
+const BOTS=[[200,.75,0,1],[400,.55,0,1],[600,.4,0,1],[800,.28,0,2],[1000,.18,1,2],[1200,.1,2,3],[1400,.05,4,5],[1600,0,6,6],[1800,0,10,9],[2000,0,14,11]].map(([r,p,s,d])=>({r,p,s,d,name:'ربات '+fa(r)}));
+mk('bots',`<div class="row"><select id="side"><option value="w">من سفید</option><option value="b">من سیاه</option></select></div><div class="list">${BOTS.map((b,i)=>`<button data-bot="${i}">${b.name} <small>ریتینگ تقریبی ${fa(b.r)}</small></button>`).join('')}</div>`);
+mk('pvp');
+mk('game',`<div class="who" id="top"></div><div class="bd" id="gb"></div><div class="who" id="bot"></div>
+<div class="row" style="margin-top:8px"><button id="gu">↩ برگشت</button><button id="gn">بازی جدید</button><button id="ga">تحلیل بازی</button></div>
+<div class="row">ارتقای پیاده به <select id="promo"><option value="q">وزیر</option><option value="r">رخ</option><option value="b">فیل</option><option value="n">اسب</option></select></div>`);
+const THEMES={pin:'آچمز',skewer:'سیخ',fork:'چنگال',mateIn1:'مات در ۱',mateIn2:'مات در ۲',mateIn3:'مات در ۳',discoveredAttack:'حملهٔ کشف‌شده',hangingPiece:'مهرهٔ بی‌دفاع',backRankMate:'مات ردیف آخر',promotion:'ارتقا',endgame:'آخربازی'};
+mk('puz',`<p>پازل‌های Lichess (به اینترنت نیاز دارد)</p><div class="row"><select id="diff"><option value="easiest">خیلی آسان</option><option value="easier">آسان</option><option value="normal" selected>متوسط</option><option value="harder">سخت</option><option value="hardest">خیلی سخت</option></select></div><div class="chips">${Object.entries(THEMES).map(([k,v])=>`<span data-th="${k}">${v}</span>`).join('')}</div><div id="liMsg"></div>`);
+function go2(id){
+  document.querySelectorAll('.page').forEach(e=>e.classList.toggle('on',e.id===id));
+  nav.classList.toggle('hide',id==='home');P=null;$('puzzle').classList.add('hide');stop();
+  if(id==='cc')$('pz').append($('puzzle'));
+  if(id==='puz')$('puz').append($('puzzle'));
+  if(id==='pvp')start(null);
+  scrollTo(0,0);
+}
+/* two players and bots on one board */
+let M=null,rb=null,own=null;
+function start(b,me='w'){
+  M={g:new Chess(),b,me,sel:null,last:[]};
+  if(b!==null||$('pvp').classList.contains('on')){document.querySelectorAll('.page').forEach(e=>e.classList.toggle('on',e.id==='game'));nav.classList.remove('hide');}
+  gdraw();think();
+}
+function gdraw(){
+  const g=M.g,pvp=!M.b,black=M.me==='b';
+  $('gb').className='bd'+(pvp?' pvp':'');$('top').className='who'+(pvp?' pvp':'');
+  mini($('gb'),s=>g.get(s),{flip:black,sel:M.sel,last:M.last,dots:M.sel?g.moves({square:M.sel,verbose:true}).map(m=>m.to):[]});
+  const end=g.in_checkmate()?'مات! برنده: '+(g.turn()==='w'?'سیاه':'سفید'):g.game_over()?'مساوی':'';
+  const t=c=>end||(g.turn()===c?'● نوبت '+(g.in_check()?'(کیش!) ':''):'')+(c==='w'?'سفید':'سیاه');
+  $('top').textContent=M.b?M.b.name:t('b');
+  $('bot').textContent=M.b?t(M.me):t('w');
+}
+function push(m){const r=M.g.move(m);if(r){M.last=[r.from,r.to];M.sel=null;gdraw();}return r;}
+async function think(){
+  const cur=M,g=cur.g,b=cur.b;if(!b||g.turn()===cur.me||g.game_over())return;
+  const all=g.moves({verbose:true}),fen=g.fen(),play=m=>setTimeout(()=>{if(M===cur&&g.fen()===fen)push(m);},500);
+  if(Math.random()<b.p){const cap=all.filter(m=>m.captured),l=cap.length&&Math.random()<b.r/2000?cap:all;return play(l[Math.random()*l.length|0]);}
+  try{if(!rb){rb=await startEngine();rb.postMessage('setoption name MultiPV value 1');}}catch(e){$('top').textContent='موتور بارگذاری نشد؛ اینترنت را بررسی کن.';return;}
+  rb.onmessage=e=>{const a=String(e.data).split(' ');if(a[0]==='bestmove'&&M===cur&&g.fen()===fen)play(toMove(a[1]));};
+  rb.postMessage('setoption name Skill Level value '+b.s);rb.postMessage('position fen '+fen);rb.postMessage('go depth '+b.d);
+}
+$('gb').onclick=e=>{
+  const c=e.target.closest('[data-sq]');if(!c||(M.b&&M.g.turn()!==M.me))return;
+  const s=c.dataset.sq,p=M.g.get(s);
+  if(p&&p.color===M.g.turn()){M.sel=s;gdraw();return;}
+  if(M.sel){if(push({from:M.sel,to:s,promotion:$('promo').value}))think();else{M.sel=null;gdraw();}}
+};
+$('gu').onclick=()=>{M.g.undo();if(M.b&&M.g.turn()!==M.me)M.g.undo();M.sel=null;M.last=[];gdraw();think();};
+$('gn').onclick=()=>start(M.b,M.me);
+const mkp=document.createElement('button');mkp.textContent='🧩 ساخت پازل از همین بازی';mkp.className='play hide';$('review').prepend(mkp);
+async function review(pgn,info){
+  go2('cc');own=null;mkp.classList.add('hide');const old=data;await analyze(pgn);
+  if(data!==old&&info){own={...info,d:data};flipped=info.me==='b';show();mkp.classList.remove('hide');}
+}
+$('ga').onclick=()=>{if(M.g.history().length)review(M.g.pgn(),{vs:M.b?M.b.name:'دوستم',me:M.b?M.me:null});};
+mkp.onclick=()=>{
+  if(!own||own.d!==data)return;let n=0;const id='own'+Date.now();
+  data.moves.forEach((m,i)=>{if(own.me&&m.color!==own.me)return;const p=makePuzzle(i,data.moves,data.evals,data.res);if(p){store.puzzles.unshift({...p,id:id+i,vs:own.vs,date:Date.now()/1000});n++;}});
+  save();cats();status(fa(n)+' پازل در بخش تمرین اضافه شد.');
+};
+$('pgnBtn').addEventListener('click',()=>mkp.classList.add('hide'));
+/* Lichess puzzles */
+let loading=0;
+function liShow(p){
+  const g=new Chess(p.fen);P={p,cat:p.th,g,step:0,sel:null,me:g.turn(),last:null,over:false,wait:false};
+  $('puzzle').classList.remove('hide');['pzPlay','pzPlayBar'].forEach(i=>$(i).classList.add('hide'));$('pzWhy').innerHTML='';
+  $('pzHead').innerHTML=`<b>${THEMES[p.th]}</b> | ریتینگ پازل: ${fa(p.rating)}<br>تو ${P.me==='w'?'سفید':'سیاه'} هستی.`;
+  $('pzMsg').textContent='حرکت درست را پیدا کن.';pdraw();$('pboard').scrollIntoView({block:'center'});
+}
+async function liLoad(th){
+  const n=++loading;$('liMsg').textContent='در حال دریافت…';
+  try{
+    const r=await fetch(`https://lichess.org/api/puzzle/next?angle=${th}&difficulty=${$('diff').value}`,{cache:'no-store'});
+    if(!r.ok)throw 0;const d=await r.json(),g=new Chess();
+    if(!g.load_pgn(d.game.pgn,{sloppy:true}))throw 0;
+    if(n!==loading||!$('puz').classList.contains('on'))return;
+    $('liMsg').textContent='';liShow({li:true,th,fen:g.fen(),pgn:g.history(),line:d.puzzle.solution,rating:d.puzzle.rating,why:[]});
+  }catch(e){if(n===loading)$('liMsg').textContent='دریافت نشد. اینترنت یا VPN را بررسی کن و دوباره بزن.';}
+}
+function liDone(msg){
+  P.over=true;offerPlay();$('pzMsg').innerHTML=msg;
+  const p=P.p,b=document.createElement('button');b.textContent='🔍 تحلیل این بازی و پازل';
+  b.onclick=()=>{const g=new Chess();p.pgn.forEach(m=>g.move(m));p.line.forEach(u=>g.move(toMove(u)));review(g.pgn());};
+  $('pzWhy').replaceChildren(b);
+}
+const oSolved=solved,oSol=solution,oOpen=openPuzzle,oNext=$('pzNext').onclick;
+solved=()=>P.p.li?liDone('✅ آفرین، درست حل کردی.'):oSolved();
+solution=()=>{if(!P.p.li)return oSol();const g=new Chess(P.p.fen),t=P.p.line.map(u=>g.move(toMove(u)).san);P.g=g;P.sel=P.hint=null;pdraw();liDone(`جواب: <bdi>${t.join(' ')}</bdi>`);};
+openPuzzle=(c,a,same)=>same&&same.li?liShow(same):oOpen(c,a,same);
+$('pzNext').onclick=()=>P&&P.p.li?liLoad(P.cat):oNext();
+document.body.addEventListener('click',e=>{
+  const q=s=>e.target.closest(s);let x;
+  if(x=q('[data-go]'))go2(x.dataset.go);
+  else if(x=q('[data-bot]'))start(BOTS[+x.dataset.bot],$('side').value);
+  else if(x=q('[data-th]'))liLoad(x.dataset.th);
+});
+go2('home');
+</script>
+<style>
+body{background:#000}h1,#lnTabs button{margin:0}
+button,input,select{border-radius:12px}
+#home.on{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+#home button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;margin:0;border:0;border-radius:18px;background:#242424;text-align:center;padding:20px 8px;font-size:16px}
+#home button:last-child{grid-column:1/-1}#home small{color:#aaa;font-weight:normal;font-size:13px}
+#home svg{width:34px;height:34px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#nav{background:none;padding:6px 0}#title{margin:4px 0 14px;font-size:18px}
+.two{display:flex;gap:8px;margin-bottom:12px}.two button{flex:1;background:#242424}.two button.on{background:#81b64c}
+#pz{background:none;padding:0}#pz>summary,#opts+details{display:none}
+#lnTabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}#ln{background:none;padding:0}
+#lvl{width:100%;direction:ltr}#lvlName{text-align:center;font-size:30px;margin:28px 0 8px}
+.wide{width:100%;margin-top:14px;padding:14px}
+</style>
+<script>
+/* ---------- tidy layout ---------- */
+window.onerror=m=>{status('خطا: '+m);const d=document.createElement('div');d.className='card';d.textContent='خطا: '+m;document.body.prepend(d);};
+const icon=d=>`<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+$('home').innerHTML=[
+ ['learn','۱. آموزش مبتدی','آموزش مهره‌ها و تاکتیک‌ها','M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5M22 9v6'],
+ ['cc','۲. تحلیل <bdi>Chess.com</bdi>','تحلیل بازی و پازل تمرینی','M3 12l6-6 4 4 8-7M4 21v-3M9 21v-7M14 21v-5M19 21V11'],
+ ['bots','۳. بازی با ربات‌ها','۱۰ سطح مختلف','M5 8h14v11H5zM12 8V4M9 13v1M15 13v1'],
+ ['pvp','۴. بازی دو نفره آفلاین','بازی روی یک گوشی','M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7M2 20c0-7 14-7 14 0M17 4a3.500 3.500 0 0 1 0 7M18 14c3 .500 4 3 4 6'],
+ ['puz','۵. بانک جامع پازل شطرنج','دسته‌بندی تاکتیک‌ها و تمرین‌ها','M4 8h5C6 2 17 2 14 8h6v5c-6-3-6 8 0 5v3H4z']
+].map(([k,t,d,p])=>`<button data-go="${k}">${icon(p)}<span>${t}</span><small>${d}</small></button>`).join('');
+nav.id='nav';nav.textContent='‹ بازگشت';
+const title=document.createElement('div');title.id='title';nav.after(title);
+/* chess.com: two tabs, settings folded */
+$('cc').insertAdjacentHTML('afterbegin','<div class="two"><button data-cc="a" class="on">تحلیل بازی</button><button data-cc="p">پازل‌های من</button></div>');
+const opts=document.createElement('details');opts.id='opts';opts.innerHTML='<summary>تنظیمات و PGN</summary>';
+opts.append($('depth').parentNode,$('pgn'),$('pgnBtn'));$('user').parentNode.after(opts);
+const A=[opts,$('games'),$('more'),$('review')];$('pz').open=true;
+function ccTab(t){
+  document.querySelectorAll('[data-cc]').forEach(b=>b.classList.toggle('on',b.dataset.cc===t));
+  A.forEach(e=>e.style.display=t==='a'?'':'none');$('pz').style.display=t==='p'?'':'none';
+}
+/* bots: one slider instead of ten buttons */
+$('bots').innerHTML=`<div id="lvlName"></div><input id="lvl" type="range" min="0" max="9" value="0"><select id="side" class="wide"><option value="w">من سفید</option><option value="b">من سیاه</option></select><button id="play" class="wide" data-bot="0">شروع بازی</button>`;
+$('lvl').oninput=()=>{const i=+$('lvl').value;$('lvlName').textContent=BOTS[i].name;$('play').dataset.bot=i;};$('lvl').oninput();
+/* puzzles: two selects and one button */
+$('puz').innerHTML=`<select id="th" class="wide">${Object.entries(THEMES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><select id="diff" class="wide">${$('diff').innerHTML}</select><button id="get" class="wide" data-th="pin">پازل جدید</button><div id="liMsg"></div>`;
+$('diff').value='normal';$('th').onchange=()=>$('get').dataset.th=$('th').value;
+const oGo=go2,TITLES={learn:'آموزش مبتدی',cc:'تحلیل Chess.com',bots:'بازی با ربات‌ها',pvp:'بازی دو نفره',puz:'بانک پازل'};
+function head(id){h.classList.toggle('hide',id!=='home');title.textContent=TITLES[id]||'';}
+go2=id=>{head(id);oGo(id);if(id==='cc')ccTab('a');if(id==='learn'&&!$('lnBody').innerHTML)$('lnTabs').querySelector('button').click();};
+const oStart=start;
+start=(b,me)=>{oStart(b,me);head(b?'bots':'pvp');};
+nav.onclick=()=>go2($('game').classList.contains('on')&&M.b?'bots':'home');
+document.body.addEventListener('click',e=>{const b=e.target.closest('[data-cc]');if(b)ccTab(b.dataset.cc);});
+/* bots: Stockfish if it loads, otherwise a small built-in engine */
+let dead=false;
+const limit=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('slow')),ms))]);
+function score(g,d){
+  if(!d){let v=0;for(const c of g.fen().split(' ')[0]){const w=VAL[c.toLowerCase()];if(w&&w<100)v+=c===c.toLowerCase()?-w:w;}return g.turn()==='w'?v:-v;}
+  const l=g.moves();if(!l.length)return g.in_check()?-1000:0;
+  let best=-1e9;for(const m of l){g.move(m);best=Math.max(best,-score(g,d-1));g.undo();}return best;
+}
+function simple(fen){
+  const g=new Chess(fen);let best=-1e9,pick=[];
+  for(const m of g.moves({verbose:true})){g.move(m);const v=-score(g,1)+Math.random()*.3;g.undo();if(v>best){best=v;pick=m;}}
+  return pick;
+}
+think=async()=>{
+  const cur=M,g=cur.g,b=cur.b;if(!b||g.turn()===cur.me||g.game_over())return;
+  const fen=g.fen(),same=()=>M===cur&&g.fen()===fen,all=g.moves({verbose:true});
+  const label=()=>$('top').textContent=b.name+(dead?' (موتور ساده)':'');
+  $('top').textContent=b.name+' فکر می‌کند…';
+  let m=null;
+  if(Math.random()<b.p)m=all[Math.random()*all.length|0];
+  else if(!dead)try{
+    if(!rb){rb=await limit(startEngine(),8000);rb.postMessage('setoption name MultiPV value 1');}
+    m=await limit(new Promise(ok=>{
+      rb.onmessage=e=>{const a=String(e.data).split(' ');if(a[0]==='bestmove'&&same())ok(toMove(a[1]));};
+      rb.postMessage('setoption name Skill Level value '+b.s);rb.postMessage('position fen '+fen);rb.postMessage('go depth '+b.d);
+    }),8000);
+  }catch(e){if(same()){dead=true;rb&&rb.terminate();rb=null;}}
+  setTimeout(()=>{if(same()){push(m||simple(fen));if(!g.game_over())label();}},400);
+};
+go2('home');
+</script>
+<style>
+:root{--a:#3b7ddd}body[data-p=cc],body[data-p=puz]{--a:#4f9e3c}
+html{background:#070b16}body{background:linear-gradient(#0b1020,#060912) fixed;padding:14px 14px 110px;min-height:100vh}
+body::after{content:"";position:fixed;z-index:-1;left:-30%;right:-30%;bottom:0;height:200px;background:repeating-conic-gradient(#ffffff0a 0 25%,#0000 0 50%) 0 0/90px 90px;transform:perspective(300px) rotateX(55deg)}
+button,input,select,.card,.who,#pzHead,#pzMsg,#info{border:1px solid #ffffff14;background:#161c2c;border-radius:18px}
+button{padding:13px 10px}
+.two button.on,#lnTabs button.on,.chips2 button.on{background:var(--a)}
+#load,#gn,#get,#play,#pzBuild{background:linear-gradient(135deg,#5cae45,#24502c);border-color:#7ddb6366;box-shadow:0 0 18px #5cae4540}
+#play{background:linear-gradient(135deg,#1d5a48,#10303c);border-color:#3cc9b0}
+#hd{display:flex;align-items:center;gap:14px;margin-bottom:20px}#hd>div{flex:1}
+#nav{width:50px;height:50px;padding:0;border-radius:50%;background:#161c2c;font-size:22px}
+#title{font-size:22px;font-weight:bold;margin:0}#sub{color:#99a;font-size:12px;margin-top:4px}
+#badge{width:68px;height:68px;border-radius:18px;border:1px solid var(--a);box-shadow:0 0 18px color-mix(in srgb,var(--a) 40%,#0000);padding:8px}
+#badge svg{width:100%;height:100%}
+body.hero #badge{width:120px;height:170px;border:0;box-shadow:none;padding:0;filter:drop-shadow(0 0 6px #4a7fd0)}
+#home button{background:#161c2c}
+#lnTabs{gap:10px}#lnTabs button{font-size:15px}
+.chips2{gap:6px}.chips2 button{display:flex;flex-direction:column;align-items:center;padding:8px 0}.chips2 svg{width:30px;height:30px}
+#ln .card:first-of-type b:first-child{border-right:4px solid var(--a);padding-right:8px;font-size:18px}
+#board,#pboard,.bd{border:6px solid #273149;border-radius:14px;overflow:hidden}
+.who{padding:14px;margin:8px 0}
+#gn{flex:1.3}#gu,#ga{flex:1}
+#lvlName{font-size:34px;margin:10px 0 20px}
+#lvl{-webkit-appearance:none;appearance:none;height:12px;padding:0;background:linear-gradient(90deg,#4aa3e8 var(--p,0%),#1a2233 var(--p,0%))}
+#lvl::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#5ab4f5;box-shadow:0 0 14px #5ab4f5}
+.wide{padding:17px;margin-top:18px}
+#dock{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px));left:12px;right:12px;max-width:496px;margin:auto;display:flex;background:#111726;border:1px solid #ffffff14;border-radius:26px;z-index:5}
+#dock button{flex:1;background:none;border:0;border-bottom:3px solid #0000;border-radius:0}#dock button.on{border-bottom-color:var(--a);color:var(--a)}
+#dock svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}#dock button{color:#bbc}#dock button.on{color:var(--a)}
+</style>
+<script>
+/* ---------- v13: design from the mockups ---------- */
+const big=t=>piece({color:'w',type:t}).replace(/width="180" height="180"/,'');
+const hd=document.createElement('div');hd.id='hd';
+const tx=document.createElement('div'),sub=document.createElement('div'),badge=document.createElement('span');sub.id='sub';badge.id='badge';
+h.after(hd);tx.append(title,sub);hd.append(nav,tx,badge);nav.textContent='←';nav.setAttribute('aria-label','بازگشت');
+const INFO={learn:['آموزش مبتدی','حرکت‌های مهره‌ها را یاد بگیرید','p'],cc:['تحلیل Chess.com','بازی‌های خود را تحلیل کنید','n'],bots:['بازی با ربات‌ها','سطح حریف را انتخاب کنید','k'],pvp:['بازی دو نفره','با دوست خود بازی کنید','n'],puz:['بانک پازل','دسته و سختی را انتخاب کنید','k']};
+head=id=>{
+  const i=INFO[id];h.classList.toggle('hide',id!=='home');hd.style.display=i?'':'none';
+  document.body.dataset.p=id;const hero=(id==='bots'&&!$('game').classList.contains('on'))||id==='puz';
+  document.body.classList.toggle('hero',hero);
+  if(i){title.textContent=i[0];sub.textContent=i[1];badge.innerHTML=hero?big('k').replace(/#ffffff/g,'#141b2d'):big(i[2]);}
+  document.querySelectorAll('#dock button').forEach(b=>b.classList.toggle('on',b.dataset.dock===(id==='cc'||id==='learn'?id:'home')));
+};
+const oGo13=go2;go2=id=>{oGo13(id);head(id);};
+const dock=document.createElement('div');dock.id='dock';
+dock.innerHTML=[['cc','تحلیل','M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21c0-8 16-8 16 0'],['home','منوی اصلی','M4 4h16v16H4zM4 12h16M12 4v16'],['learn','آموزش','M3 5c4-1 7 0 9 2 2-2 5-3 9-2v14c-4-1-7 0-9 2-2-2-5-3-9-2zM12 7v14'],['set','تنظیمات','M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3']].map(([k,n,p])=>`<button data-dock="${k}" aria-label="${n}">${icon(p)}</button>`).join('');
+document.body.append(dock);
+dock.onclick=e=>{const b=e.target.closest('[data-dock]');if(!b)return;const k=b.dataset.dock;go2(k==='set'?'cc':k);if(k==='set'){opts.open=true;}};
+/* lesson tabs and piece buttons with icons */
+const TAB={pieces:'♟',squares:'⌂',concepts:'📖',openings:'🎓'};
+$('lnTabs').querySelectorAll('button').forEach(b=>b.insertAdjacentText('afterbegin',TAB[b.dataset.tab]+' '));
+const oPiece=pieceLesson;
+pieceLesson=t=>{oPiece(t);box().querySelectorAll('[data-piece]').forEach(b=>{if(b.parentNode.className==='chips2')b.insertAdjacentHTML('afterbegin',big(b.dataset.piece));});};
+/* bots */
+$('lvl').oninput=()=>{const i=+$('lvl').value;$('lvlName').textContent='ربات: '+fa(BOTS[i].r);$('play').dataset.bot=i;$('lvl').style.setProperty('--p',i/9*100+'%');};$('lvl').oninput();
+$('play').textContent='▶ شروع بازی';$('get').textContent='▶ پازل جدید';
+$('gu').textContent='↺ برگشت';$('gn').textContent='▶ بازی جدید';
+go2('home');
+</script>
+<script>
+const fr=document.createElement('label');fr.style.cssText='display:flex;align-items:center;gap:10px;margin:12px 4px';
+fr.innerHTML='<input type="checkbox" id="friendly" style="width:22px;height:22px;flex:none"> بازی‌های دوستانه (بدون ریتینگ) هم تحلیل شوند';
+$('user').parentNode.after(fr);
+$('friendly').onchange=()=>{if($('games').children.length)$('load').click();};
+</script>
+<style>
+body[data-p=learn]{--a:#2f8cf0;background:linear-gradient(#050a17,#03060e) fixed}
+body[data-p=learn] #title{display:none}body[data-p=learn] #sub{font-size:14px;margin:0}
+body[data-p=learn] #nav{background:none;border:0;width:32px}#nav svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.2}
+body[data-p=learn] #lnTabs button{background:#0c1426;border-color:#2b3c5e}
+body[data-p=learn] #lnTabs button.on{background:radial-gradient(#0a2e5c,#0b1a33);border-color:var(--a);box-shadow:0 0 16px #2f8cf080,inset 0 0 14px #2f8cf055}
+#lnBody select{-webkit-appearance:none;appearance:none;width:100%;margin:6px 0;padding:16px 16px 16px 44px;color:#fff;border:1px solid #2b3c5e;border-radius:20px;background:#0c1426 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.500'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E") left 16px center/18px no-repeat}
+#lnBody .card{background:#0a1222;border-color:#22314f;border-radius:20px;line-height:1.9}
+#opB+.card{border-right:5px solid #2f8cf0}
+#lnPick+.card>b:first-child{display:block;font-size:22px;margin-bottom:6px}
+#lnBoard{border-color:#1d3358;box-shadow:0 0 14px #2f8cf033}
+body.knight #badge{width:120px;height:130px;border:0;box-shadow:none;padding:0;filter:drop-shadow(0 0 7px #3b78d0)}
+#dock button+button{border-right:1px solid #ffffff14}
+</style>
+<script>
+/* ---------- v15: openings and concepts mockups ---------- */
+const oHead=head;
+head=id=>{
+  oHead(id);
+  nav.innerHTML=icon('M9 5l7 7-7 7');
+  const knight=id==='learn'&&!!$('lnTabs').querySelector('[data-tab=concepts].on');
+  document.body.classList.toggle('knight',knight);
+  if(id==='learn'){sub.textContent='حرکت‌های مهره‌ها را یک‌به‌یک یاد بگیرید';badge.innerHTML=knight?big('n').replace(/#ffffff/g,'#141b2d'):big('p');}
+};
+$('lnTabs').addEventListener('click',()=>setTimeout(()=>{if(document.body.dataset.p==='learn')head('learn');}));
+</script>
+<style>
+/* ---------- v16: one theme for the whole app ---------- */
+body,body[data-p]{background:radial-gradient(120% 45% at 115% -8%,#0000 62%,#2f6fc020 63%,#0000 75%),radial-gradient(90% 35% at 0 0,#12264a 0,#0000 70%),linear-gradient(#050a17,#03060e);background-attachment:fixed}
+body[data-p=cc],body[data-p=puz]{--a:#56b93f}body[data-p=bots]{--a:#3ba7e8}body[data-p=learn],body[data-p=pvp],body[data-p=home]{--a:#2f8cf0}
+button,input,select,.card,.who,#pzHead,#pzMsg,#info,#games>*,details{border-color:#2b3c5e!important}
+button,input,select,.who,#pzHead,#pzMsg,#info{background-color:#0c1426;border-radius:20px}
+.card,details,#games>*{background:#0a1222;border-radius:20px}
+button:active,input:focus,select:focus{outline:0;box-shadow:0 0 14px var(--a)}
+.two button.on,.chips2 button.on{background:radial-gradient(#ffffff10,#0000),color-mix(in srgb,var(--a) 30%,#0b1a33);border-color:var(--a)!important;box-shadow:0 0 16px color-mix(in srgb,var(--a) 55%,#0000),inset 0 0 14px color-mix(in srgb,var(--a) 35%,#0000)}
+select:not(#lnBody select){-webkit-appearance:none;appearance:none;color:#fff;padding-left:42px;background:#0c1426 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.500'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E") left 14px center/16px no-repeat}
+h1{text-align:center;font-size:24px;padding:18px 0;text-shadow:0 0 18px #2f8cf0}
+#home button{background:linear-gradient(160deg,#121d36,#080e1c);box-shadow:inset 0 1px 0 #ffffff14,0 6px 18px #0008;min-height:150px}
+#home svg{box-sizing:content-box;padding:12px;border:1px solid #2f8cf0;border-radius:18px;box-shadow:0 0 16px #2f8cf066}
+.who{box-shadow:inset 0 0 18px #2f8cf022}
+.sq{background:#6b7c9c}.sq.d{background:#22314f}
+#board,#pboard,.bd{border:6px solid #1d3358;border-radius:16px;box-shadow:0 0 18px #2f8cf044}
+.sq canvas{filter:drop-shadow(0 3px 2px #0009)}.sq canvas[data-p^=b]{filter:drop-shadow(0 0 1.500px #a9c4f0)}
+#dock{background:#0a1222ee;box-shadow:0 0 20px #2f8cf022}#dock button{background:none;box-shadow:none}#dock button.on{filter:drop-shadow(0 0 6px var(--a))}
+#nav{box-shadow:none}
+</style>
+<style>
+/* light mode: no fixed layers, blurs or glows */
+h1 small{display:block;font-size:12px;color:#8fa3c8;font-weight:normal}
+body,body[data-p]{background:#050a17!important}body::after{display:none}
+*,*::before,*::after{box-shadow:none!important;text-shadow:none!important;filter:none!important;backdrop-filter:none!important;transition:none!important}
+.sq.last{box-shadow:inset 0 0 0 100px rgba(240,200,60,.42)!important}
+.sq canvas[data-p^=b]{background:radial-gradient(#a9c4f055 35%,#0000 68%)}
+button{touch-action:manipulation}
+</style>
+<script>
+/* lighter built-in bot: my move, then only the best capture in reply */
+simple=fen=>{
+  const g=new Chess(fen),v=t=>t?Math.min(VAL[t],20):0;let best=-1e9,pick=null;
+  for(const m of g.moves({verbose:true})){
+    g.move(m);let x;
+    if(g.in_checkmate())x=1000;
+    else x=v(m.captured)-Math.max(0,...g.moves({verbose:true}).map(r=>v(r.captured)))+Math.random()*.3;
+    g.undo();if(x>best){best=x;pick=m;}
+  }
+  return pick;
+};
+</script>
+</body>
+</html>
