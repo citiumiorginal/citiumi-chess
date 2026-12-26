@@ -55,7 +55,7 @@ table{width:100%;border-collapse:collapse;margin:8px 0;text-align:center}td,th{p
 </style>
 </head>
 <body>
-<h1><bdi>Citiumi Chess</bdi><small dir="ltr">v:0.1.7</small></h1>
+<h1><bdi>Citiumi Chess</bdi><small dir="ltr">v:0.3.0</small></h1>
 <div class="row"><input id="user" placeholder="نام کاربری خود را وارد کنید" dir="rtl" autocomplete="off"><button id="load">دریافت بازی‌ها</button></div>
 <div class="row"><select id="depth"><option value="120">خیلی سریع</option><option value="300" selected>معمولی</option><option value="1200">دقیق (کندتر)</option></select></div>
 <details><summary>یا PGN را دستی بچسبان</summary><textarea id="pgn"></textarea><button id="pgnBtn">تحلیل PGN</button></details>
@@ -1441,6 +1441,106 @@ head=id=>{
 const pPrev=pieceLesson;
 pieceLesson=t=>{pPrev(t);box().querySelectorAll('.chips2 [data-piece]').forEach(b=>{const n=b.querySelector('svg');if(n){n.remove();b.insertAdjacentHTML('afterbegin',im(b.dataset.piece));}});};
 go2('home');
+</script>
+<style>#home button:last-child{grid-column:auto}#code{text-align:center;text-transform:uppercase;width:100%;margin-top:28px;font-size:24px;direction:ltr}</style>
+<script>
+/* ---------- v0.2: online play over ntfy.sh ---------- */
+INFO.online=['بازی آنلاین','با یک کد با دوستت بازی کن','k'];
+$('home').insertAdjacentHTML('beforeend',`<button data-go="online">${im('share')}<span>۶. بازی آنلاین</span><small>با دوستت، با کد اتاق</small></button>`);
+mk('online',`<button id="host" class="wide">ساختن اتاق (من سفید)</button><input id="code" maxlength="6" placeholder="CODE" autocomplete="off"><button id="join" class="wide">ورود به اتاق (من سیاه)</button><p>هر دو نفر باید اینترنت داشته باشند.</p><div id="netMsg"></div>`);
+let net=null;
+const onlineUI=on=>['gu','gn'].forEach(i=>$(i).style.display=on?'none':'');
+function leave(){if(net){net.es.close();net=null;}onlineUI(false);}
+function send(t){
+  const n=net;if(!n)return;
+  fetch('https://ntfy.sh/'+n.topic,{method:'POST',body:JSON.stringify({id:n.id,t,m:M.g.history()})})
+    .then(r=>{if(!r.ok)throw 0;})
+    .catch(()=>setTimeout(()=>{if(net===n){$('top').textContent='ارسال نشد؛ دوباره تلاش می‌شود… (کد '+n.code+')';send(t);}},8000));
+}
+function connect(code,me){
+  leave();
+  const b={name:me==='w'?'کد اتاق: '+code+' — منتظر دوستت…':'در حال وصل شدن به '+code+'…',online:true};
+  const n=net={code,topic:'citiumi-chess-'+code,id:Math.random().toString(36).slice(2),peer:false};
+  start(b,me);head('online');onlineUI(true);
+  n.es=new EventSource('https://ntfy.sh/'+n.topic+'/sse?since=1h');
+  n.es.onopen=()=>{if(me==='b'&&!n.peer)send('join');};
+  n.es.onmessage=e=>{
+    let d;try{d=JSON.parse(JSON.parse(e.data).message);}catch(x){return;}
+    if(net!==n||!d||d.id===n.id||!Array.isArray(d.m))return;
+    const first=!n.peer;n.peer=true;b.name='حریف آنلاین (کد '+code+')';
+    const mine=M.g.history();
+    if(d.m.length>mine.length&&mine.every((x,i)=>x===d.m[i]))d.m.slice(mine.length).forEach(push);
+    gdraw();
+    if(d.t==='join')send('state');else if(first&&me==='b')gdraw();
+  };
+}
+const tPrev=think;
+think=()=>{if(M.b&&M.b.online){if(M.g.history().length&&M.g.turn()!==M.me)send('state');}else tPrev();};
+const gPrev=go2;go2=id=>{leave();gPrev(id);};
+nav.onclick=()=>go2($('game').classList.contains('on')&&M.b&&!M.b.online?'bots':'home');
+$('host').onclick=()=>connect(Array.from({length:6},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.random()*31|0]).join(''),'w');
+$('join').onclick=()=>{const c=$('code').value.trim().toUpperCase();if(c.length!==6){$('netMsg').textContent='کد ۶ حرفی را وارد کن.';return;}connect(c,'b');};
+go2('home');
+</script>
+<script>
+/* ---------- v0.2.1: two free MQTT brokers, last state is retained ---------- */
+const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const utf=t=>[...new TextEncoder().encode(t)],str=t=>{const b=utf(t);return[b.length>>8,b.length&255,...b];};
+function pack(type,body){const len=[];let n=body.length;do{let d=n%128;n=n/128|0;len.push(n?d|128:d);}while(n);return new Uint8Array([type,...len,...body]);}
+function unpack(buf){let n=0,i=1,mul=1,d;do{if(i>=buf.length)return null;d=buf[i++];n+=(d&127)*mul;mul*=128;}while(d&128);return buf.length<i+n?null:{type:buf[0]>>4,body:buf.slice(i,i+n),rest:buf.slice(i+n)};}
+leave=()=>{if(net){const n=net;net=null;clearInterval(n.ping);n.ws.forEach(w=>w&&w.close());}onlineUI(false);};
+send=()=>{
+  const n=net;if(!n)return;
+  const msg=pack(0x31,[...str(n.topic+'/'+M.me),...utf(JSON.stringify({id:n.id,m:M.g.history()}))]);
+  n.ws.forEach(w=>{if(w&&w.ok&&w.readyState===1)w.send(msg);});
+};
+connect=(code,me)=>{
+  leave();
+  const b={name:'در حال وصل شدن… (کد '+code+')',online:true};
+  const n=net={code,topic:'citiumi-chess/'+code,id:Math.random().toString(36).slice(2),peer:false,ws:[]};
+  const label=t=>{if(net===n){b.name=t;gdraw();}};
+  start(b,me);head('online');onlineUI(true);
+  const got=text=>{
+    let d;try{d=JSON.parse(text);}catch(e){return;}
+    if(net!==n||!d||d.id===n.id||!Array.isArray(d.m))return;
+    const first=!n.peer;n.peer=true;
+    const mine=M.g.history();
+    if(d.m.length>mine.length&&mine.every((x,i)=>x===d.m[i]))d.m.slice(mine.length).forEach(push);
+    label('حریف وصل شد ✅ (کد '+code+')');
+    if(first)send();
+  };
+  const open=(url,k)=>{
+    if(net!==n)return;
+    const w=n.ws[k]=new WebSocket(url,'mqtt');w.binaryType='arraybuffer';let buf=new Uint8Array(0);
+    w.onopen=()=>w.send(pack(0x10,[...str('MQTT'),4,2,0,60,...str('cc'+n.id+k)]));
+    w.onmessage=e=>{
+      buf=new Uint8Array([...buf,...new Uint8Array(e.data)]);let q;
+      while((q=unpack(buf))){
+        buf=q.rest;
+        if(q.type===2){w.ok=true;w.send(pack(0x82,[0,1,...str(n.topic+'/+'),0]));send();if(!n.peer)label(me==='w'?'کد اتاق: '+code+' — منتظر دوستت…':'وصل شد؛ منتظر سازنده اتاق… ('+code+')');}
+        if(q.type===3){const t=q.body[0]*256+q.body[1];got(new TextDecoder().decode(q.body.slice(2+t)));}
+      }
+    };
+    w.onclose=()=>setTimeout(()=>open(url,k),4000);
+  };
+  BROKERS.forEach(open);
+  n.ping=setInterval(()=>n.ws.forEach(w=>{if(w&&w.ok&&w.readyState===1)w.send(new Uint8Array([192,0]));}),25000);
+  setTimeout(()=>{if(net===n&&!n.ws.some(w=>w&&w.ok))label('وصل نشد؛ VPN را خاموش یا روشن کن (کد '+code+')');},12000);
+};
+</script>
+<script>
+/* ---------- v0.3: offline Lichess puzzles (puzzles.js is made at build time) ---------- */
+const pzs=document.createElement('script');pzs.src='puzzles.js';document.body.append(pzs);
+const netLoad=liLoad,used=new Set();
+liLoad=th=>{
+  const list=window.PZ&&PZ[th]&&PZ[th][$('diff').value];
+  if(!list||!list.length)return netLoad(th);
+  let free=list.filter(x=>!used.has(x[0]));if(!free.length){list.forEach(x=>used.delete(x[0]));free=list;}
+  const [fen,moves,rating]=free[Math.random()*free.length|0];used.add(fen);
+  const g=new Chess(fen),line=moves.split(' ');g.move(toMove(line.shift()));
+  $('liMsg').textContent='';liShow({li:true,th,fen:g.fen(),line,rating,why:[],pgn:null});
+};
+const oDone=liDone;liDone=m=>{const p=P.p;oDone(m);if(!p.pgn)$('pzWhy').replaceChildren();};
 </script>
 </body>
 </html>
