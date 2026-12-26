@@ -15,16 +15,19 @@ jobs:
           java-version: 21
       - name: Build
         run: |
-          mkdir www
+          mkdir www assets
           cp index.html www/
+          cp icon.png assets/logo.png
           curl -fsSL -o www/chess.min.js https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js
           curl -fsSL -o www/stockfish.js https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfish.js
           sed -i "s#https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js#chess.min.js#" www/index.html
           sed -i "s#'https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfish.js'#new URL('stockfish.js',location.href).href#" www/index.html
           npm init -y
           npm install @capacitor/core@7 @capacitor/android@7 @capacitor/cli@7
+          npm install -D @capacitor/assets@3
           npx cap init "Citiumi Chess" ir.citiumi.chess --web-dir www
           npx cap add android
+          npx capacitor-assets generate --android --iconBackgroundColor '#0b1426' --iconBackgroundColorDark '#0b1426' --splashBackgroundColor '#0b1426' --splashBackgroundColorDark '#0b1426'
           cd android
           ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
