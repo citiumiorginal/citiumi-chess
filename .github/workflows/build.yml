@@ -18,6 +18,7 @@ jobs:
           mkdir www assets
           cp index.html www/
           cp icon.png assets/logo.png
+          curl -fsSL https://database.lichess.org/lichess_db_puzzle.csv.zst | zstd -d | python3 puzzles.py > www/puzzles.js
           curl -fsSL -o www/chess.min.js https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js
           curl -fsSL -o www/stockfish.js https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfish.js
           sed -i "s#https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js#chess.min.js#" www/index.html
