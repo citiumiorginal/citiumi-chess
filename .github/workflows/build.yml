@@ -14,6 +14,9 @@ jobs:
           distribution: temurin
           java-version: 21
       - name: Build
+        env:
+          KEY64: ${{ secrets.KEY64 }}
+          KEYPASS: ${{ secrets.KEYPASS }}
         run: |
           mkdir www assets
           cp index.html www/
@@ -30,8 +33,12 @@ jobs:
           npx cap add android
           npx capacitor-assets generate --android --iconBackgroundColor '#0b1426' --iconBackgroundColorDark '#0b1426' --splashBackgroundColor '#0b1426' --splashBackgroundColorDark '#0b1426'
           cd android
-          ./gradlew assembleDebug
+          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/" app/build.gradle
+          ./gradlew assembleRelease
+          echo "$KEY64" | base64 -d > /tmp/key.jks
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          $BT/apksigner sign --ks /tmp/key.jks --ks-key-alias citiumi --ks-pass env:KEYPASS --key-pass env:KEYPASS --out ../citiumi-chess.apk app/build/outputs/apk/release/app-release-unsigned.apk
       - uses: actions/upload-artifact@v4
         with:
           name: citiumi-chess-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: citiumi-chess.apk
