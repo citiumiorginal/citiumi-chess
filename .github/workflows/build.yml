@@ -18,6 +18,7 @@ jobs:
           KEY64: ${{ secrets.KEY64 }}
           KEYPASS: ${{ secrets.KEYPASS }}
         run: |
+          printf 'retry = 5\nretry-delay = 10\n' > ~/.curlrc
           mkdir www assets
           cp index.html www/
           cp icon.png assets/logo.png
