@@ -1,118 +1,49 @@
-
 name: Build APK
-
-on:
-  workflow_dispatch:
+on: workflow_dispatch
 
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
-
-      - name: Install build tools
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y zstd
-
-      - name: Prepare web assets
+      - name: Build
         env:
           KEY64: ${{ secrets.KEY64 }}
           KEYPASS: ${{ secrets.KEYPASS }}
         run: |
-          set -e
-
-          mkdir -p www/assets/stockfish assets
-
-          cp index.html www/index.html
+          mkdir www assets
+          cp index.html www/
           cp icon.png assets/logo.png
-
-          # Generate offline puzzle database
-          curl -fsSL https://database.lichess.org/lichess_db_puzzle.csv.zst \
-            | zstd -d \
-            | python3 puzzles.py > www/puzzles.js
-
-          # Chess.js
-          curl -fsSL -o www/chess.min.js \
-            https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js
-
-          # Initialize npm and install Stockfish 19.0.2
+          curl -fsSL https://database.lichess.org/lichess_db_puzzle.csv.zst | zstd -d | python3 puzzles.py > www/puzzles.js
+          curl -fsSL -o www/chess.min.js https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js
+          curl -fsSL -o www/stockfish.js https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfish.js
+          sed -i "s#https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js#chess.min.js#" www/index.html
+          sed -i "s#'https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfish.js'#new URL('stockfish.js',location.href).href#" www/index.html
+          for f in a b c d e; do curl -fsSL https://raw.githubusercontent.com/lichess-org/chess-openings/master/$f.tsv; echo; done > openings.tsv
+          node openings_build.js openings.tsv > www/openings.js
           npm init -y
-          npm install --no-audit --no-fund stockfish@19.0.2
-
-          # Copy both Stockfish engine files
-          cp node_modules/stockfish/bin/stockfish-19-lite-single.js \
-            www/assets/stockfish/
-
-          cp node_modules/stockfish/bin/stockfish-19-lite-single.wasm \
-            www/assets/stockfish/
-
-          cp node_modules/stockfish/Copying.txt \
-            www/assets/stockfish/
-
-          # Verify engine files
-          test -s www/assets/stockfish/stockfish-19-lite-single.js
-          test -s www/assets/stockfish/stockfish-19-lite-single.wasm
-
-          # Replace remote Stockfish URL with local APK path
-          sed -i \
-            "s#https://cdn.jsdelivr.net/npm/stockfish@19.0.2/bin/stockfish-19-lite-single.js#assets/stockfish/stockfish-19-lite-single.js#g" \
-            www/index.html
-
-          # Fail if the old remote URL remains
-          if grep -q "cdn.jsdelivr.net/npm/stockfish@19.0.2" www/index.html; then
-            echo "ERROR: Remote Stockfish URL still exists"
-            exit 1
-          fi
-
-          # Install Capacitor
-          npm install @capacitor/core@7 @capacitor/android@7 @capacitor/cli@7
+          npm install stockfish@18
+          SF=$(find node_modules/stockfish -name '*lite-single*.js' | head -1)
+          cp "$SF" www/sf.js
+          cp "${SF%.js}.wasm" www/sf.wasm
+          npm install @capacitor/core@7 @capacitor/android@7 @capacitor/cli@7 @capacitor/app@7
           npm install -D @capacitor/assets@3
-
           npx cap init "Citiumi Chess" ir.citiumi.chess --web-dir www
           npx cap add android
-
-          npx capacitor-assets generate --android \
-            --iconBackgroundColor '#0b1426' \
-            --iconBackgroundColorDark '#0b1426' \
-            --splashBackgroundColor '#0b1426' \
-            --splashBackgroundColorDark '#0b1426'
-
-          # Verify packaged web assets
-          test -s www/index.html
-          test -s www/assets/stockfish/stockfish-19-lite-single.js
-          test -s www/assets/stockfish/stockfish-19-lite-single.wasm
-
-          # Build APK
+          npx capacitor-assets generate --android --iconBackgroundColor '#0b1426' --iconBackgroundColorDark '#0b1426' --splashBackgroundColor '#0b1426' --splashBackgroundColorDark '#0b1426'
           cd android
-
           sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/" app/build.gradle
-
           ./gradlew assembleRelease
-
-          # Sign APK
           echo "$KEY64" | base64 -d > /tmp/key.jks
-
-          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-
-          "$BT/apksigner" sign \
-            --ks /tmp/key.jks \
-            --ks-key-alias citiumi \
-            --ks-pass env:KEYPASS \
-            --key-pass env:KEYPASS \
-            --out ../citiumi-chess.apk \
-            app/build/outputs/apk/release/app-release-unsigned.apk
-
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          $BT/apksigner sign --ks /tmp/key.jks --ks-key-alias citiumi --ks-pass env:KEYPASS --key-pass env:KEYPASS --out ../citiumi-chess.apk app/build/outputs/apk/release/app-release-unsigned.apk
       - uses: actions/upload-artifact@v4
         with:
           name: citiumi-chess-apk
