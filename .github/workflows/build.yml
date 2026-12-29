@@ -34,6 +34,10 @@ jobs:
           SF=$(find node_modules/stockfish -name '*lite-single*.js' | head -1)
           cp "$SF" www/sf.js
           cp "${SF%.js}.wasm" www/sf.wasm
+          mkdir sf19
+          (cd sf19 && npm pack stockfish@19.0.2 && tar xzf stockfish-19.0.2.tgz)
+          cp sf19/package/bin/stockfish-19-lite-single.js www/sf19.js
+          cp sf19/package/bin/stockfish-19-lite-single.wasm www/sf19.wasm
           npm install @capacitor/core@7 @capacitor/android@7 @capacitor/cli@7 @capacitor/app@7
           npm install -D @capacitor/assets@3
           npx cap init "Citiumi Chess" ir.citiumi.chess --web-dir www
