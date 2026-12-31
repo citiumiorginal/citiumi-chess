@@ -29,6 +29,7 @@ jobs:
           sed -i "s#'https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfish.js'#new URL('stockfish.js',location.href).href#" www/index.html
           for f in a b c d e; do curl -fsSL https://raw.githubusercontent.com/lichess-org/chess-openings/master/$f.tsv; echo; done > openings.tsv
           node openings_build.js openings.tsv > www/openings.js
+          sed -i "s#__SOURCE__#${{ github.server_url }}/${{ github.repository }}#" www/index.html
           npm init -y
           npm install stockfish@18
           SF=$(find node_modules/stockfish -name '*lite-single*.js' | head -1)
@@ -38,6 +39,7 @@ jobs:
           (cd sf19 && npm pack stockfish@19.0.2 && tar xzf stockfish-19.0.2.tgz)
           cp sf19/package/bin/stockfish-19-lite-single.js www/sf19.js
           cp sf19/package/bin/stockfish-19-lite-single.wasm www/sf19.wasm
+          cp sf19/package/Copying.txt www/gpl.txt
           npm install @capacitor/core@7 @capacitor/android@7 @capacitor/cli@7 @capacitor/app@7
           npm install -D @capacitor/assets@3
           npx cap init "Citiumi Chess" ir.citiumi.chess --web-dir www
